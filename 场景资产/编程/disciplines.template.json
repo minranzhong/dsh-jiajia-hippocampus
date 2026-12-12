@@ -1,0 +1,111 @@
+{
+ "schema": "hippo1-disciplines-template/1.0 通用工程纪律壳模板",
+ "note": "这是结构示范用的通用模板（非任何人的私有经验库）。接入方应沉淀自己的 disciplines.json 放同目录——tpl_check 优先读 disciplines.json，缺位时回落本模板。",
+ "disciplines": [
+  {
+   "id": "atomic_write",
+   "rule": "写文件先写 .tmp 再 os.replace 原子落位，中断不毁档",
+   "assert": "os\\.replace|\\.rename\\(",
+   "src": "通用工程实践",
+   "tpl": "T1/T2"
+  },
+  {
+   "id": "main_guard",
+   "rule": "含循环/长任务的模块必须有 __main__ 守卫，import 不触发执行",
+   "assert": "if __name__ == .__main__.",
+   "src": "通用工程实践",
+   "tpl": "T1"
+  },
+  {
+   "id": "heartbeat",
+   "rule": "超两分钟实跑要写心跳文件（进度/ETA），停跳即可见",
+   "assert": "heartbeat|心跳|beat\\(",
+   "src": "通用工程实践",
+   "tpl": "T1/T2"
+  },
+  {
+   "id": "explicit_fail",
+   "rule": "探测失败要显式炸或如实降级标注，不许静默吞异常",
+   "assert": "raise|SystemExit|print\\(.{0,20}(✗|拒绝|失败)",
+   "src": "通用工程实践",
+   "tpl": "T2/T4"
+  },
+  {
+   "id": "key_never_shown",
+   "rule": "密钥只记尾号不记值，改配置前先备份",
+   "assert": "key.{0,12}tail|尾号|\\.bak",
+   "src": "通用工程实践",
+   "tpl": "T4"
+  },
+  {
+   "id": "ledger",
+   "rule": "旁路调用/外部写操作要落台账文件，可事后对账",
+   "assert": "jsonl|台账|ledger",
+   "src": "通用工程实践",
+   "tpl": "T4"
+  },
+  {
+   "id": "zone_tag",
+   "rule": "新脚本声明所属区：文件名区后缀＋源码 #ZONE 行（工具/核心/绘画/记忆/实验隔离，防按目录匹配的扫描工具失明）",
+   "assert": "^#\\s*ZONE:\\s*(tool|nerve|paint|mem|exp)\\b",
+   "src": "通用工程实践",
+   "tpl": "T1/T2/T4"
+  },
+  {
+   "id": "temp0_determinism",
+   "rule": "判定/检索/生成类调用温度取 0（或贪心解码），要可复现不许creative",
+   "assert": "temperature.{0,4}0|temp.{0,3}0",
+   "src": "通用工程实践",
+   "tpl": "T4"
+  },
+  {
+   "id": "no_self_trust",
+   "rule": "批量改写/自检产物不许自报✓收尾，须独立检查器对账（验证与执行异体）",
+   "assert": "verify|对账|独立检查|异体",
+   "src": "通用工程实践",
+   "tpl": "T2"
+  },
+  {
+   "id": "budget_line",
+   "rule": "长循环带预算线：轮数上限/时间窗/收敛判据至少其一，防无限空转",
+   "assert": "MAX_ROUND|max_round|budget|预算|上限",
+   "src": "通用工程实践",
+   "tpl": "T1"
+  },
+  {
+   "id": "no_pipe_capture",
+   "rule": "受限环境下不用管道捕获外部程序 stdout（易死锁），改文件落盘中转",
+   "assert": "capture_output|> *\\S+\\.(txt|log|json)|Out-File",
+   "src": "通用工程实践",
+   "tpl": "T1"
+  },
+  {
+   "id": "dim_honesty",
+   "rule": "用存量向量前先验维度/宇宙，不符即现算——跨宇宙不硬配",
+   "assert": "len\\(|dim|维度|宇宙",
+   "src": "通用工程实践",
+   "tpl": "T2"
+  },
+  {
+   "id": "run_timing",
+   "rule": "关键路径计时留痕（t0/time），慢与卡可事后归因",
+   "assert": "time\\.time\\(\\)|t0|计时",
+   "src": "通用工程实践",
+   "tpl": "T1/T4"
+  },
+  {
+   "id": "explicit_paths",
+   "rule": "路径用 pathlib 显式拼接并处理缺位，不拼裸字符串猜分隔符",
+   "assert": "Path\\(|pathlib",
+   "src": "通用工程实践",
+   "tpl": "T1/T2"
+  },
+  {
+   "id": "assets_in_folders",
+   "rule": "生成/落盘资产按类型入文件夹（台账/库/报告/草案各归子目录），写文件前先建目标目录；平铺根目录或拥挤区＝违例",
+   "assert": "mkdir\\(parents=True|\\.hippo_work|类型目录|入夹",
+   "src": "通用工程实践",
+   "tpl": "T1/T2/T4"
+  }
+ ]
+}

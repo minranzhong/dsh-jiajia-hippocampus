@@ -1,0 +1,16 @@
+# 样本
+
+编程模板与机检器：T1/T2/T4 模板（出生自带 #ZONE 户口）、tpl_check.py 纪律机检（自己的 disciplines.json 优先，缺位回落场景资产\编程\disciplines.template.json）。
+
+## 文件清单（自动生成本段，重跑 gen_folder_readme 刷新）
+
+| 文件 | 说明 |
+|---|---|
+| `T1_单发后台任务.py` | T1 单发后台任务模板（佳佳写法骨架，出处 bg_run.py 真件 12-11 |
+| `T2_海马入仓炉.py` | T2 海马入仓炉模板（佳佳写法骨架，出处 script_digest/mem_digest 真件 |
+| `T4_云端旁路调用.py` | T4 云端旁路调用模板（佳佳写法骨架，出处 cloud_audit.py 真件 |
+| `tpl_check.py` | tpl_check.py —— 独立纪律检查器（不信自报，regex＋ast 机检 |
+| `演示文本.txt` | （.txt 数据文件） |
+| `绕话压力测试_合成样例.json` | 顶层键 5 个 |
+
+<!-- 生成时间 2026-12-13 00:01:42，勿手改清单段 -->

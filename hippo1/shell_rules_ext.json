@@ -1,0 +1,38 @@
+[
+ {
+  "name": "sus:- The user's",
+  "pat": "^\\-\\ The\\ user's",
+  "disp": "shell",
+  "blocky": false,
+  "head": "- The user's",
+  "from": "suspects:decide",
+  "note": "出区演练：2.0 记忆注入面板协议块行（路1 补员）"
+ },
+ {
+  "name": "sus:【玄晶面板】同步态：本段",
+  "pat": "^【玄晶面板】同步态：本段",
+  "disp": "shell",
+  "blocky": false,
+  "head": "【玄晶面板】同步态：本段",
+  "from": "suspects:decide",
+  "note": "验证循环：未知注入方言升格"
+ },
+ {
+  "name": "self:md_table",
+  "pat": "^\\s*\\|",
+  "disp": "shell",
+  "blocky": false,
+  "head": "| 列",
+  "from": "E闭环:loop_test",
+  "note": "markdown 表格线——系统自己报告产出的形态，路1 认得自己的输出"
+ },
+ {
+  "name": "self:code_fence",
+  "pat": "^```",
+  "disp": "shell",
+  "blocky": "exec",
+  "head": "```",
+  "from": "E闭环:loop_test",
+  "note": "代码块 fence：开闭成块，内容为原料"
+ }
+]

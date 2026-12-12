@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.tmp
+.hippo
+.hippo_work/
+工作区/
+*.log
+
+# 本地配置与密钥（本插件零密钥随仓，此条为接入方防误提交）
+.env
+*.local.json
+
+# 编辑器
+.vscode/
+.idea/
