@@ -1,4 +1,4 @@
-# CONSULTING_REPORT — 「佳佳的海马体插件」从脚本体系聚合为插件
+# CONSULTING_REPORT — 「dsh佳佳海马体插件」从脚本体系聚合为插件
 
 - 上下文 ID：jiajia-hippo-pluginize-2026-12-11
 - 面具：职业开发者（Senior Architect Mask）

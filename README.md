@@ -1,4 +1,4 @@
-# hippo1 · 海马体记忆坐标系统（v1.28.0）
+# dsh-jiajia-hippocampus · dsh佳佳海马体插件（v1.28.0）
 
 **EN**: A coordinate system that gives every memory a room number — an offline,
 zero-dependency memory *organizing* engine (not a retrieval tool) modeled on the
@@ -6,6 +6,33 @@ biological hippocampus: consolidation, pattern separation, forgetting curves,
 sleep replay, and event-driven reflex arcs. Sin-distance verdicts, honest
 "unmeasurable" answers, and a frozen coordinate layer that keeps readings
 identical across machines. Python stdlib only; optional ONNX magnets.
+
+## 功能总览（八组能力，28 层内核）
+
+| 能力组 | 干什么 | 关键件 |
+|---|---|---|
+| **坐标读数** | 任何主张喂进尺系，得到"落在哪个房间、凭什么、测不测得出"；sin 距离唯一判定，cos 只记录 | `read.py` `semtable.py` `hippo.py ask/route` |
+| **仓与治理** | 六仓体系（宪法/记忆/脚本/dev/exp/导航）；入仓全收、**出口有闸**（只有合格记忆准 export）；audit 按轮、睡眠重放、遗忘衰减 | `vector_store.py` `vectorlib.py` `replay.py` `sweep.py` |
+| **整理管线** | 会话档案→记忆库六段（格式自适应/壳栈/内容态/聚合/条目/编排）；壳酶结构判定；哨兵六断言报而不裁；suspects 隔离区 | `organize.py` `enzyme.py` `sentinel.py` |
+| **检索路由** | 五档 consult（字面直答/语义/灰带交 0.5B 判定/静默/交人）；外部向量库 attach；三引擎完整导出 | `consult.py` `modelrouter.py` `micro.py` |
+| **双层引擎** | 坐标层定盘星（冻结宇宙，跨机一致）＋吸附层可换磁铁（ollama→本地 ONNX→云→查表，换磁铁不重冻）；引擎/库/记忆三管理器 | `embed_engine.py` `*_manager.py` |
+| **神经与代谢** | 神经信号层（register/fire/history 反射弧，事件驱动非轮询）；方向池两态机制（猜想→影子吸附→验证转正，见说明书 §15） | `nerve_signals.py` `cli nerve` |
+| **场景体系** | 场景前缀隔离（LIT-/PRG-）防情景打架；文学尺组（10 把尺 243 词暗层探测）；编程九站流程轴＋基因转录 | `spec.py` `场景资产/` |
+| **工程交付** | CLI 25 命令零依赖开箱；仪表盘双击即开；folder_guard 落盘守门（深度≤20/越界/环三闸）；文件夹 README 自动生成 | `cli.py` `folder_guard.py` `gen_folder_readme.py` |
+
+## 实战成绩（脱敏后；数字均为实测留痕，可复跑验证）
+
+| 场景 | 成绩 |
+|---|---|
+| 真实会话档案整理 | **77 会话 · 73,649 段** 多格式档案经六段管线入库，回测零人工判定闭环 |
+| 虚构/现实防污染 | 合成酒馆档案（虚构剧情海）实测：真实任务链**零误伤**，虚构条目入账但隔离 |
+| 睡眠层规模压测 | 千轮重放 **3.6 秒**，仓指纹逐位全等（幂等铁证） |
+| 跨机一致性 | 四仓抽查坐标漂移 **0**；锚句自读自锚漂移 **0**；陌生机器 setup/回归全绿 |
+| 经验代谢实战 | 五天 267 条工作日志 → 318 经验条目 → 51 互邻簇 → **31 张经验牌**（对账三闸全绿：可溯 100%、同簇档差 0 违例、锚贴合磁铁复算全过） |
+| 回归防护 | selftest **184 项**；脱敏机检六类红线 **137 件零命中**；批量改写有独立验证器对账契约 |
+| 双层引擎选型 | 磁铁实测：bge-small-zh 同义 0.709／minilm 代码场景 0.863／qwen3-embedding 3000 字 0.814 不塌缩；无关长句塌缩（0.892 假相似）由坐标层识破——**度量缺陷有数可查** |
+| 神经层质量审计 | 云端沙箱独立跑审计用例，实锤并修复 3 个真缺陷（坏台账猝死/分发环境静默丢账/ctx falsy 陷阱），复验全绿 |
+| 诚实边界 | n-gram 字面编码对非锚句覆盖率约 2.3%——**如实公布**，接语义磁铁后同一套尺系自动升级 |
 
 ## 功能对标生物海马体（能力词索引）
 
@@ -22,7 +49,7 @@ identical across machines. Python stdlib only; optional ONNX magnets.
 
 ---
 
-# 佳佳的海马体插件（v1.28.0）
+# dsh佳佳海马体插件（v1.28.0）
 
 > 引擎怎么选怎么接：见《附属引擎说明书.md》；许可依据见《LICENSES.md》；
 > 参与贡献与 AI 规矩见《CONTRIBUTING.md》。
