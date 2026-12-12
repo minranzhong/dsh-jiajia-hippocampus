@@ -95,7 +95,7 @@ beta 后缀；正式发布（1.x 承诺号）由维护者口令决定。
 > **先看这里**（打开包三步就能看见系统在干什么，不用"想起来"）：
 > 1. 双击 `演示/仪表盘.html` —— 向量库记录与活视图仪表盘（演示仓真数据）
 > 2. 跑 `python setup.py` —— 自检＋注册＋重刷演示仓
-> 3. 试 `python -m hippo1.cli consult "花盆到底是谁弄倒的" --raw 演示/demo_生.json --tidy 演示/demo_整.json` —— 五档路由查询
+> 3. 试 `python -m hippo1.cli consult "花盆到底是谁弄倒的" --store 演示/demo_整.json` —— 五档路由查询
 
 > **完整手册见 [`说明书.md`](说明书.md)**——26 节，每个示例都是实测输出。
 > 本 README 是速览；要动手，从说明书第 1 节"三分钟上手"开始。
@@ -125,9 +125,9 @@ beta 后缀；正式发布（1.x 承诺号）由维护者口令决定。
 
 ```bash
 python setup.py                              # 一键自检：注册＋核心命令真跑＋演示仓
-python -m hippo1.cli consult "启动链条必须确定性单向加载" --raw 演示/demo_生.json --tidy 演示/demo_整.json   # 五档路由全程
-python -m hippo1.cli route --text "这把尺量的是什么"    # 哪些已登记的尺认领这句话
-python -m hippo1.cli registry                # 看全部 18 把冻结尺
+python -m hippo1.cli consult "启动链条必须确定性单向加载" --store 演示/demo_整.json   # 五档路由全程
+python -m hippo1.cli route --registry 06_通用尺/注册表_定稿.json --text "这把尺量的是什么"    # 哪些尺认领这句话
+python -m hippo1.cli registry --registry 06_通用尺/注册表_定稿.json                # 看全部 18 把冻结尺
 ```
 
 没有 PYTHONPATH、没有前置知识——`setup.py` 一键自检，
