@@ -1,4 +1,4 @@
-# dsh-jiajia-hippocampus · dsh佳佳海马体插件（v1.28.0）
+# dsh-jiajia-hippocampus · dsh佳佳海马体插件（v1.28.0-beta）
 
 **EN**: A coordinate system that gives every memory a room number — an offline,
 zero-dependency memory *organizing* engine (not a retrieval tool) modeled on the
@@ -49,7 +49,7 @@ identical across machines. Python stdlib only; optional ONNX magnets.
 
 ---
 
-# dsh佳佳海马体插件（v1.28.0）
+# dsh佳佳海马体插件（v1.28.0-beta）
 
 > 引擎怎么选怎么接：见《附属引擎说明书.md》；许可依据见《LICENSES.md》；
 > 参与贡献与 AI 规矩见《CONTRIBUTING.md》。
