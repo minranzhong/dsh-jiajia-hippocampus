@@ -14,7 +14,7 @@ r"""organize.py —— 第十三层·整理管线（会话档案 → 对话记�
   S5 memory(...)      块 → 去重/计数/覆盖/落位/kind/审查状态保留
   S6 organize(raw)    组装全管线 → {rows, cores, assoc}
 
-下游（哥哥定档）：对话库收人话与回应，轨迹库收手法（tool/call 另提），
+下游（主人定档）：对话库收人话与回应，轨迹库收手法（tool/call 另提），
 转印/回显/壳一律不入库；联系（共激活）单独入册。
 """
 from __future__ import annotations
@@ -102,7 +102,7 @@ EXEC_PAT = re.compile(r'^\$ |^> |Usage: |Options: |--[\w-]+ <')
 DIRECTIVE_PAT = re.compile(r"(要我|帮我|改成|改为|读取|分析|总结|吸取|你能|"
                            r"去看|先.*再|记住|蒸简|精简|试一下|试试|看看)")
 CJK_PAT = re.compile(r"[\u4e00-\u9fff]")
-# 现实层（哥哥定纲：reality 不看谁说的，看**有没有被应用**——
+# 现实层（定纲：reality 不看谁说的，看**有没有被应用**——
 # 通道只是声明，应用才是事实；一个直接判断不行，要证据链）
 HYPOTHETICAL_PAT = re.compile(r"如果|要是|假如|万一|或许|要不要|是否|"
                               r"会不会|可能|打算|应该可以")
@@ -162,7 +162,7 @@ def _events_v4(txt: str):
             if src != "user":
                 continue
             c = dd.get("content")
-            # 多模态 part 留痕（哥哥实证：对话日志真有图片输入）——
+            # 多模态 part 留痕（主人实证：对话日志真有图片输入）——
             # 非文本 part 不静默吞，生成占位事件让"这里有过一个图/音/文件"
             # 成为可整理的事实；载荷本体不进文字账（G6 模态闸守仓）
             MEDIA = {"image": "图", "audio": "音", "video": "视",
@@ -236,7 +236,7 @@ def _events_v1(txt: str):
 
 
 # ══ S2 ══
-# 消融模式（哥哥实验令）：关掉一切教过的方言，只留先天结构能力——
+# 消融模式（主人实验令）：关掉一切教过的方言，只留先天结构能力——
 # 通用尖括号容器（任何 <tag> 开、</tag> 闭）＋路0 自声明＋词形指令。
 GENERIC_OPEN = [("html_tag", r"^<\w[\w-]*[^>]*>", 2)]
 

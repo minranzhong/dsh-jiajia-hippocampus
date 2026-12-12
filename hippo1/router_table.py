@@ -1,6 +1,6 @@
 r"""router_table.py —— 第二十层·路由表运行时解析器（唯一地址入口）
 
-哥哥硬规矩的落地件：逻辑名→物理位置只许经过这里。
+主人硬规矩的落地件：逻辑名→物理位置只许经过这里。
 解析序：env_override → 候选根序回退 → abs_fallback（启用即 stderr
 告警——兜底是失败态不是常态）→ 全败抛 PointerUnresolvable（显式，
 禁静默吞）。路由表文件本身找不到时退回内置登记（BUILTIN，登记态
@@ -28,14 +28,14 @@ class PointerUnresolvable(Exception):
 
 
 def _table():
-    """表源序（哥哥纠偏"跑出过头"的落点）：包内表优先（自足，随包分发、
+    """表源序（主人纠偏"跑出过头"的落点）：包内表优先（自足，随包分发、
     插件自己管自己），工作区表其次（跨插件全景），BUILTIN 最后保底。"""
     here = Path(__file__).resolve().parent
     cands = [here / "pointers.json"]
 
     def _ws_anchors():
         """工作区锚：DSH_WS 环境变量＋here 向上逐级找含工具脚本/
-        pointers.json 的目录——不猜 parents 深度（包态/母体态层级
+        pointers.json 的目录——不猜 parents 深度（包态/开发主仓态层级
         不同，硬索引必崩——千问 D1）。"""
         outs = []
         env = os.environ.get("DSH_WS", "")

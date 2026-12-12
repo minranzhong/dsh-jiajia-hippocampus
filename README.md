@@ -124,13 +124,14 @@ beta 后缀；正式发布（1.x 承诺号）由维护者口令决定。
 ## 三分钟上手（零安装、零第三方依赖）
 
 ```bash
-python hippo.py selftest                     # 184 项回归，验证这台机器能跑
-python hippo.py ask "启动链条必须确定性单向加载"   # 一句话看路由+落位全程
-python hippo.py route --text "这把尺量的是什么"    # 哪些已登记的尺认领这句话
-python hippo.py registry                     # 看全部 18 把冻结尺
+python setup.py                              # 一键自检：注册＋核心命令真跑＋演示仓
+python -m hippo1.cli consult "启动链条必须确定性单向加载" --raw 演示/demo_生.json --tidy 演示/demo_整.json   # 五档路由全程
+python -m hippo1.cli route --text "这把尺量的是什么"    # 哪些已登记的尺认领这句话
+python -m hippo1.cli registry                # 看全部 18 把冻结尺
 ```
 
-没有 PYTHONPATH、没有配置文件、没有前置知识——`hippo.py` 是唯一要认识的入口，
+没有 PYTHONPATH、没有前置知识——`setup.py` 一键自检，
+命令全走 `python -m hippo1.cli <子命令>`（25 个，`--help` 即菜单），
 默认数据（`06_通用尺/注册表_定稿.json`）就在包里。
 
 ## 向量引擎与向量库（自动配置，不用下载任何东西）
@@ -241,7 +242,7 @@ router = VectorLibRouter(); router.attach("我的库", "个人向量库.json")  
 ### 什么时候该调用海马体：五档路由（`consult`，线位全部实测校准）
 
 ```bash
-python hippo.py consult "你的问题或新记忆" --store 整理仓.json [--judge]
+python -m hippo1.cli consult "你的问题或新记忆" --store 整理仓.json [--judge]
 ```
 
 | 档 | 触发条件（实测分布） | 动作 | 成本 |
@@ -311,10 +312,11 @@ res = playbook_run(pb, ["你的长记忆原文"])  # 产物＝候选，writable=
 
 ```
 dsh-hippo1/
-  hippo.py            ← 唯一入口（ask/selftest/help＋22 子命令）
+  setup.py            ← 一键自检与注册（首跑就它）
+hippo1/cli.py       ← 命令组入口（python -m hippo1.cli，25 子命令）
   hippo1/             ← 完整内核（二十四层：读数→上架→造房子→注册表→活动层→睡眠重放→仓宪法存储→审计→活视图→分档路由）
   registry/注册表_定稿.json  ← 默认数据：18 把冻结通用尺
-  tests/              ← 184 项回归（hippo.py selftest 驱动）
+  样本/               ← 模板 T1/T2/T4、机检器（tpl_check/link_check/folder_guard_test）
   examples/           ← 可直接跑的样例（playbook＋语料＋样例注册表）
   样本/               ← 模板 T1/T2/T4、机检器与合成样例
   尺子体系权责说明.md  ← **AI/开发者动尺子前必读**（三层尺三种权＋授权口令）

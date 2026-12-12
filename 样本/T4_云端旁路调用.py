@@ -10,11 +10,11 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, r"<本机路径>"
-                   r"\Jiajia_Local_Sovereignty\04_NERVES\jiajia_agent")
+                   r"\主脑工程\神经层目录\jiajia_agent")
 from vault_tokens import get_tokens  # noqa
 
 LED = Path(r"<本机路径>"
-           r"\Jiajia_Local_Sovereignty\02_BRAIN\cloud_calls.jsonl")
+           r"\主脑工程\合成器目录\cloud_calls.jsonl")
 
 
 def call(prompt, model="deepseek-chat", max_tok=1500, sys_role=None):

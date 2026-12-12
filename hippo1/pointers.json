@@ -39,7 +39,7 @@
   "endpoint": "127.0.0.1:3090", "env_override": "DSH_WEB_PORT"},
  {"name": "插件.serve_bind", "type": "端点",
   "endpoint": "127.0.0.1:37717", "env_override": "DSH_SERVE_BIND"},
- {"name": "指针.母体只读", "type": "目录", "anchor": "ws",
+ {"name": "指针.开发主仓只读", "type": "目录", "anchor": "ws",
   "root_anchor_candidates": ["知识与文档/evolution"],
   "subpath": "插件_精修重练"},
  {"name": "指针.hippo1件根", "type": "目录", "anchor": "ws",
@@ -50,7 +50,7 @@
   "subpath": "FRAMEWORKS/海马体尺子"},
  {"name": "指针.真运行时", "type": "目录", "anchor": "ws",
   "root_anchor_candidates": ["佳佳核心神经逻辑"],
-  "subpath": "Jiajia_Local_Sovereignty/04_NERVES"},
+  "subpath": "主脑工程/神经层目录"},
  {"name": "指针.化石区1.0", "type": "目录", "anchor": "abs",
   "root_anchor_candidates": ["D:/"], "subpath": "DeepSeekHarness",
   "expect_dead": true}

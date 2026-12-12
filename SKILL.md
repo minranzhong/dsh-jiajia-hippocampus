@@ -13,4 +13,4 @@
 
 上手：`python hippo.py selftest`（192 项）→ `python hippo.py ask "主张"` → 仓五件套 `audit / view / sleep / consult / export` → 详见 说明书.md（14 节）。
 
-纪律：一切产物 writable=false；闸判据必须是本仓不变量（G1 认坐标真值不认标签）；入仓必携稀疏绝对坐标＋source＋links（仓宪法，测试锁死）；红灯必须照出灯下是谁——数字上屏必带可点名单；海马体不常驻（哥哥说跑或整理触发才单发）；配置＝hippo.config.json；打包卫生＝`python hippo.py pack`。
+纪律：一切产物 writable=false；闸判据必须是本仓不变量（G1 认坐标真值不认标签）；入仓必携稀疏绝对坐标＋source＋links（仓宪法，测试锁死）；红灯必须照出灯下是谁——数字上屏必带可点名单；海马体不常驻（按需触发才单发（不常驻））；配置＝hippo.config.json；打包卫生＝`python hippo.py pack`。

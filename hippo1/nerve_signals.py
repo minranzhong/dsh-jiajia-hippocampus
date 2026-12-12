@@ -1,4 +1,4 @@
-r"""nerve_signals.py —— 第二十七层：神经信号脚本层（哥哥 12-12 定案）
+r"""nerve_signals.py —— 第二十七层：神经信号脚本层（主人 12-12 定案）
 
 原理（海马体功能推演）：高频遍历的前提是"一个方向整理完了"——
 整理完 ≠ 结束，而是**发信号**：信号沿神经节点链路传导
@@ -31,7 +31,7 @@ def _ledger_path() -> Path:
     if env:
         return Path(env) / "神经信号台账.json"
     p = Path(__file__).resolve().parent.parent.parent \
-        / "12_整理实测" / "判据" / "神经信号台账.json"
+        / "整理实测" / "判据" / "神经信号台账.json"
     if p.parent.is_dir():
         return p
     return Path(__file__).resolve().parent.parent / ".hippo_work" \

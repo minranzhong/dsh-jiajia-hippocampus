@@ -24,7 +24,7 @@
     {
       "id": "L1",
       "name": "整理成熟度尺",
-      "concept": "母体迁移",
+      "concept": "开发主仓迁移",
       "role": "axis",
       "owner": "common",
       "frame": "root",
@@ -222,7 +222,7 @@
     {
       "id": "L2",
       "name": "科研反复尺",
-      "concept": "母体迁移",
+      "concept": "开发主仓迁移",
       "role": "axis",
       "owner": "common",
       "frame": "root",
@@ -433,7 +433,7 @@
     {
       "id": "L3",
       "name": "五能尺",
-      "concept": "母体迁移",
+      "concept": "开发主仓迁移",
       "role": "axis",
       "owner": "common",
       "frame": "root",
@@ -656,7 +656,7 @@
     {
       "id": "L4",
       "name": "负荷标准尺",
-      "concept": "母体迁移",
+      "concept": "开发主仓迁移",
       "role": "axis",
       "owner": "common",
       "frame": "root",
@@ -891,7 +891,7 @@
     {
       "id": "L5",
       "name": "速度标准尺",
-      "concept": "母体迁移",
+      "concept": "开发主仓迁移",
       "role": "axis",
       "owner": "common",
       "frame": "root",
@@ -1138,7 +1138,7 @@
     {
       "id": "L6",
       "name": "情绪标准尺",
-      "concept": "母体迁移",
+      "concept": "开发主仓迁移",
       "role": "axis",
       "owner": "common",
       "frame": "root",
@@ -1397,7 +1397,7 @@
     {
       "id": "T3",
       "name": "人格饱和尺",
-      "concept": "母体迁移",
+      "concept": "开发主仓迁移",
       "role": "axis",
       "owner": "common",
       "frame": "root",
@@ -1668,7 +1668,7 @@
     {
       "id": "T4",
       "name": "工具能力尺",
-      "concept": "母体迁移",
+      "concept": "开发主仓迁移",
       "role": "axis",
       "owner": "common",
       "frame": "root",
@@ -1951,7 +1951,7 @@
     {
       "id": "T5",
       "name": "封存契约尺",
-      "concept": "母体迁移",
+      "concept": "开发主仓迁移",
       "role": "axis",
       "owner": "common",
       "frame": "root",
@@ -2246,7 +2246,7 @@
     {
       "id": "T6",
       "name": "画风尺",
-      "concept": "母体迁移",
+      "concept": "开发主仓迁移",
       "role": "axis",
       "owner": "common",
       "frame": "root",

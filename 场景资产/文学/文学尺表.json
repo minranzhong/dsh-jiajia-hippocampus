@@ -3,7 +3,7 @@
  "grade": "axis",
  "scene": "文学",
  "designed_by": "jijia(deepseek主脑)+qwen-plus框架+等长重建+embed重建@2026-12-11",
- "auth": "主人明令升格（2026-12-11），授权原文留痕于母体不随包分发",
+ "auth": "主人明令升格（2026-12-11），授权原文留痕于开发主仓不随包分发",
  "engine": "bailian-text-embedding-v3-1024d",
  "build_discipline": "建尺三纪律：等长(极差≤8)／自然句(引擎无断崖)／单调梯度；引擎锁=bge-1024d（稀释与塌缩实测治愈）",
  "orthogonality_warn": [],

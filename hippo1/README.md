@@ -14,12 +14,13 @@
 | `concepts.py` | concepts.py —— 第十五层·概念绑定注册表 |
 | `concepts_bind.json` | hippo1-concepts-v1 |
 | `config.py` | config.py —— 一个 json 管全部功能：hippo.config.json |
-| `consult.py` | consult.py —— 第二十四层·调用分档路由（哥哥 12-10 令：接上三引擎、 |
+| `consult.py` | consult.py —— 第二十四层·调用分档路由（12-10 定档：接上三引擎、 |
 | `crossmerge.py` | crossmerge.py —— 第十七层·跨会话提炼（海马体自己合并，佳佳只决策修改 |
 | `embed_engine.py` | embed_engine.py —— Ollama embedding 真引擎（第二十六层·引擎补装 |
 | `encoder.py` | encoder.py —— 编码器接口与零依赖实现（海马体 V1 |
 | `engine_manager.py` | engine_manager.py —— 引擎管理器（第二十六层·服务管理层 |
 | `enzyme.py` | enzyme.py —— 第十二层·催化酶（反编译最小机制 |
+| `folder_guard.py` | folder_guard.py —— 落盘守门件（第二十八层·防无限递归建夹 |
 | `gate.py` | gate.py —— 验收算法闸：这把尺能不能用（问尺，不问模型 |
 | `gating.py` | gating.py —— T2 状态层：胆碱能门控两态（生物原理翻译清单 T2 |
 | `highdim.py` | highdim.py —— 高维整理层：方法库目录队列（方法由大模型撰写 |
@@ -28,7 +29,7 @@
 | `memory_manager.py` | memory_manager.py —— 记忆管理器（第二十六层·服务管理层 |
 | `micro.py` | micro.py —— 小模型层：0.5B 高维分类器（深度整理才点亮 |
 | `modelrouter.py` | modelrouter.py —— 模型路由：小模型住进插件（内置打底＋目录注册＋优雅降级 |
-| `nerve_signals.py` | nerve_signals.py —— 第二十七层：神经信号脚本层（哥哥 12-12 定案 |
+| `nerve_signals.py` | nerve_signals.py —— 第二十七层：神经信号脚本层（主人 12-12 定案 |
 | `organize.py` | organize.py —— 第十三层·整理管线（会话档案 → 对话记忆，六段正交 |
 | `playbook.py` | playbook.py —— 剧本层：自定义尺子体系与合作方式的声明式配置。 |
 | `pointers.json` | 列表数据 |
@@ -48,8 +49,8 @@
 | `suspects.py` | suspects.py —— 第十八层·疑似结构隔离区（未被识别格式的候补间 |
 | `suspects_log.json` | hippo1-suspects-v1 |
 | `sweep.py` | sweep.py —— 第二十二层·全山巡检（每层自己高效遍历，一条令全山跑 |
-| `vector_store.py` | vector_store.py —— 第二十一层·向量存储管理库（哥哥定纲：容器守，不参数守 |
+| `vector_store.py` | vector_store.py —— 第二十一层·向量存储管理库（定纲：容器守，不参数守 |
 | `vectorlib.py` | vectorlib.py —— 向量基建三件套：引擎自动配置、永久记忆库、外库路由。 |
-| `view.py` | view.py —— 活仓实时视图（第二十三层呈现件，哥哥 12-10 令： |
+| `view.py` | view.py —— 活仓实时视图（第二十三层呈现件，12-10 定档： |
 
-<!-- 生成时间 2026-12-13 00:01:42，勿手改清单段 -->
+<!-- 生成时间 2026-12-13 00:41:26，勿手改清单段 -->

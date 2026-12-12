@@ -52,7 +52,7 @@ def _atomic_write(path: Path, text: str) -> None:
 
 
 class CorpusSemanticEncoder:
-    """语义层适配器：吃现成语义向量 corpus（母体只读），实现 Encoder 协议。"""
+    """语义层适配器：吃现成语义向量 corpus（开发主仓只读），实现 Encoder 协议。"""
 
     name = "corpsem"
 

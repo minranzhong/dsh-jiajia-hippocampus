@@ -112,7 +112,7 @@ class BailianEmbedEncoder:
 
 
 class OnnxEmbedEncoder:
-    """吸附层第二档（哥哥 12-12 双层引擎定案）：本地 ONNX bge-small-zh。
+    """吸附层第二档（主人 12-12 双层引擎定案）：本地 ONNX bge-small-zh。
 
     坐标层定盘星＝builtin-sem 不随本件变——**换磁铁不重冻**；
     本件只影响吸附动作（聚类/联想/导航）质量。
