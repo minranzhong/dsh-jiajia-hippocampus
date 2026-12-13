@@ -10,6 +10,19 @@
 > **完整手册见 [`说明书.md`](说明书.md)**——26 节，每个示例都是实测输出。
 > 本 README 是速览；要动手，从说明书第 1 节"三分钟上手"开始。
 
+## 功能总览（八组能力，30 层内核）
+
+| 能力组 | 干什么 | 关键件 |
+|---|---|---|
+| **坐标读数** | 任何主张喂进尺系，得到"落在哪个房间、凭什么、测不测得出"；sin 距离唯一判定，cos 只记录 | `read.py` `semtable.py` `hippo1.cli ask/route` |
+| **仓与治理** | 六仓体系；入仓全收、**出口有闸**（只有合格记忆准 export）；audit 按轮、睡眠重放、遗忘衰减 | `vector_store.py` `vectorlib.py` `replay.py` `sweep.py` |
+| **整理管线** | 会话档案→记忆库六段；壳酶结构判定；哨兵六断言报而不裁；suspects 隔离区 | `organize.py` `enzyme.py` `sentinel.py` |
+| **检索路由** | 五档 consult（字面/语义/灰带判定/静默/交人）；外部向量库 attach；三引擎完整导出 | `consult.py` `modelrouter.py` `micro.py` |
+| **双层引擎** | 坐标层定盘星（冻结宇宙跨机一致）＋吸附层可换磁铁（换磁铁不重冻）；引擎/库/记忆三管理器 | `embed_engine.py` `*_manager.py` |
+| **神经与代谢** | 神经信号层反射弧（事件驱动非轮询）；方向池两态（猜想→影子→验证转正） | `nerve_signals.py` `cli nerve` |
+| **判定与牌层** | 灰带判定肌肉（谱探上任＋白名单兜底＋探针自证）；经验牌应用环（召回候选＋--apply 写回） | `judge_muscle.py` `card_layer.py` |
+| **场景与工程** | 场景前缀隔离；文学尺组/编程九站轴；CLI 25 命令；folder_guard 落盘守门；文件夹 README 自动生成 | `spec.py` `场景资产/` `folder_guard.py` |
+
 ## 层地图（哪层在哪，一眼定位）
 
 | 层 | 干什么 | 在哪 |
