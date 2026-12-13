@@ -27,6 +27,9 @@ PROMPT = ("判断两句话是否说同一件事（改述/换词同义也算同�
           "「红烧肉做法」与「记忆入仓」→否。\n"
           "话A：{a}\n话B：{b}\n回答（是/否）：")
 VALID = ("是", "否", "不确定")
+# 判定肌候选谱（12-13 夜班轮2）：从大到小探，探针全对者上任；
+# r1 系 think 污染会被白名单兜底成"不确定"→探针自然淘汰，安全
+CANDIDATES = ("qwen3.8:latest", "deepseek-r1:8b", "qwen2.5:0.5b")
 
 POS = [("把端口从3090改到3080然后重启服务", "服务端口调整后需要重新启动"),
        ("重复灌同一条内容不会产生两份账", "同一记忆入仓两次不会双记账"),
@@ -36,8 +39,8 @@ NEG = [("红烧肉怎么做才入味", "记忆重复灌入会不会两份账"),
        ("股票分红税务怎么处理", "端口改完要重启吗")]
 
 
-def _raw(prompt: str, timeout: int = 240) -> str:
-    body = json.dumps({"model": "qwen2.5:0.5b", "prompt": prompt,
+def _raw(prompt: str, timeout: int = 240, model: str = "qwen2.5:0.5b") -> str:
+    body = json.dumps({"model": model, "prompt": prompt,
                        "options": {"temperature": 0, "num_predict": 4,
                                    "stop": ["。", "．", "."]},
                        "stream": False}).encode()
@@ -47,10 +50,10 @@ def _raw(prompt: str, timeout: int = 240) -> str:
         return json.loads(r.read())["response"].strip()
 
 
-def ask(a: str, b: str) -> str:
+def ask(a: str, b: str, model: str = "qwen2.5:0.5b") -> str:
     """白名单兜底判定：非 是/否/不确定 开头一律不确定（gear5 交人）。"""
     try:
-        ans = _raw(PROMPT.format(a=a[:100], b=b[:100]))[:6]
+        ans = _raw(PROMPT.format(a=a[:100], b=b[:100]), model=model)[:6]
     except (urllib.error.URLError, OSError, ValueError):
         return "不确定"
     for v in VALID:
@@ -59,24 +62,24 @@ def ask(a: str, b: str) -> str:
     return "不确定"
 
 
-def probe() -> tuple[bool, int]:
+def probe(model: str = "qwen2.5:0.5b") -> tuple[bool, int]:
     """3 正 3 负校准探针。返回 (全对?, 对数)；错判明细留 LAST_PROBE。"""
-    global LAST_PROBE
     ok = 0
     wrong = []
     for a, b in POS:
-        got = ask(a, b)
+        got = ask(a, b, model)
         if got == "是":
             ok += 1
         else:
             wrong.append((a[:14], b[:14], got))
     for a, b in NEG:
-        got = ask(a, b)
+        got = ask(a, b, model)
         if got == "否":
             ok += 1
         else:
             wrong.append((a[:14], b[:14], got))
-    LAST_PROBE = {"ok": ok == 6, "n": ok, "wrong": wrong}
+    LAST_PROBE.update({"model": model, "ok": ok == 6, "n": ok,
+                       "wrong": wrong})
     return ok == 6, ok
 
 
@@ -84,27 +87,33 @@ LAST_PROBE: dict = {}
 
 
 def muscle():
-    """探活＋校准全过才给 callable；否则 None（consult 如实交人）。
-    探针读数留 LAST_PROBE 供调用方如实展示（报而不裁）。"""
+    """谱探：CANDIDATES 从大到小，探针全对者上任；全不过则 None
+    （consult 如实交人）。探针读数留 LAST_PROBE 供展示。"""
     try:
         urllib.request.urlopen("http://127.0.0.1:11434/api/tags",
                                timeout=5)
     except (urllib.error.URLError, OSError):
         LAST_PROBE.clear()
         return None
-    good, n = probe()
-    if not good:
-        return None
-    return _ask_prompt
+    tried = []
+    for model in CANDIDATES:
+        good, n = probe(model)
+        tried.append(f"{model}:{n}/6")
+        if good:
+            LAST_PROBE["tried"] = tried
+            return lambda prompt: _ask_prompt(prompt, model)
+    LAST_PROBE["tried"] = tried
+    return None
 
 
-def _ask_prompt(prompt: str) -> str:
+def _ask_prompt(prompt: str, model: str) -> str:
     """consult 注入接口：吃完整 prompt（含话A/话B），吐白名单答案。"""
     try:
-        ans = _raw(prompt)[:6]
+        ans = _raw(prompt, model=model)[:6]
     except (urllib.error.URLError, OSError, ValueError):
         return "不确定"
     for v in VALID:
         if ans.startswith(v):
             return v
     return "不确定"
+
