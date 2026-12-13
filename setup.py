@@ -15,10 +15,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PY = sys.executable
 MIN = (3, 10)
+# 版本单一真源（12-13 改进②，S14 牌驱动）：其余各处（README 标题/
+# meta.json/CHANGELOG 首条）由自检阶段对账本常量，不许手写漂移
+VERSION = "1.28.0-beta"
 
 INTENTS = [
     ("把文本整理成记忆核（含坐标初判）", "python -m hippo1.cli organize <文件> --apply <生仓> <整仓>"),
-    ("问记忆里的事（五档自动路由）", "python -m hippo1.cli consult \"你的问题\" --raw <生仓> --tidy <整仓>"),
+    ("问记忆里的事（五档自动路由）", "python -m hippo1.cli consult \"你的问题\" --store <整仓>"),
     ("看库现状与红灯名单", "python -m hippo1.cli view --raw <生仓> --tidy <整仓>"),
     ("按关键词查原文出处与坐标", "python -m hippo1.cli lookup <关键词> --raw <生仓>"),
     ("造一把自己的尺并验收", "python -m hippo1.cli accept --spec 尺.json"),
@@ -186,9 +189,26 @@ def main():
         good = fail(f"文档死链体检未过：{(tail[-1] if tail else '')}"
                     f"｜{(r3.stdout or '')[-120:]}")
 
+    # 版本串四处一致性自检（改进②：VERSION 单一真源对账三处文档）
+    import re as _re
+    seen = {"setup.VERSION": VERSION}
+    rd = (HERE / "README.md").read_text("utf-8", errors="ignore")
+    m = _re.search(r"（(v[\d.]+-?\w*)）", rd)
+    seen["README 标题"] = m.group(1) if m else "?"
+    mj = json.loads((HERE / "meta.json").read_text("utf-8", errors="ignore"))
+    seen["meta.json"] = "v" + str(mj.get("version", "?"))
+    cd = (HERE / "CHANGELOG.md").read_text("utf-8", errors="ignore")
+    m = _re.search(r"## (v[\d.]+-?\w*)", cd)
+    seen["CHANGELOG 首条"] = m.group(1) if m else "?"
+    bad_v = {k: v for k, v in seen.items() if v != VERSION}
+    if not bad_v:
+        ok(f"版本串四处一致：{VERSION}")
+    else:
+        good = fail(f"版本串漂移：{bad_v}（真源 setup.VERSION={VERSION}）")
+
     # 注册落账
     (HERE / ".hippo").write_text(json.dumps(
-        {"version": "1.28.0-beta", "workspace": str(work),
+        {"version": VERSION, "workspace": str(work),
          "registered_at": __import__("time").strftime("%F %T")},
         ensure_ascii=False, indent=1), "utf-8")
 
