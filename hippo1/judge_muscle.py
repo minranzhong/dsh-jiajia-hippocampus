@@ -28,8 +28,10 @@ stop 句号——判定要短要稳要可复现。
 from __future__ import annotations
 
 import json
+import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 PROMPT = ("判断两句话是否说同一件事（改述/换词同义也算同一件事）。"
           "只回答一个字。\n"
@@ -60,16 +62,46 @@ def _raw(prompt: str, timeout: int = 240, model: str = "qwen2.5:0.5b") -> str:
         return json.loads(r.read())["response"].strip()
 
 
-def ask(a: str, b: str, model: str = "qwen2.5:0.5b") -> str:
-    """白名单兜底判定：非 是/否/不确定 开头一律不确定（gear5 交人）。"""
+def ask(a: str, b: str, model: str = "qwen2.5:0.5b",
+        dims: list | None = None) -> str:
+    """白名单兜底判定：非 是/否/不确定 开头一律不确定（gear5 交人）。
+    dims＝临时决策预案（哥哥 12-14 定）：按场景重要性选定的优先
+    检索维度，注入 prompt 使判定沿这些维度推理——临时、会话级、
+    不落盘不进尺系，输出侧须明示。"""
+    prompt = PROMPT.format(a=a[:100], b=b[:100])
+    if dims:
+        prompt += "\n优先沿这些维度判断（其余维度差异忽略）：" + \
+                  "、".join(dims)
     try:
-        ans = _raw(PROMPT.format(a=a[:100], b=b[:100]), model=model)[:6]
+        ans = _raw(prompt, model=model)[:6]
     except (urllib.error.URLError, OSError, ValueError):
         return "不确定"
     for v in VALID:
         if ans.startswith(v):
             return v
     return "不确定"
+
+
+def dims_note(dims: list) -> str:
+    """prompt 尾注片段（供 cli 闭包拼接到 consult 的判定 prompt）。"""
+    if not dims:
+        return ""
+    return ("\n优先沿这些维度判断（其余维度差异忽略）："
+            + "、".join(dims))
+
+
+def probe_majority(model: str = "qwen2.5:0.5b", rounds: int = 3,
+                   need: int = 2) -> tuple[bool, list]:
+    """多数决探针预案（哥哥 12-14 定）：probe 跑 rounds 轮，
+    全对轮数 ≥ need 才许上任——对抗单轮随机波动（实测同配置
+    先后 5/6 与 6/6）。返回 (上任?, 各轮读数)。"""
+    reads = []
+    wins = 0
+    for _ in range(rounds):
+        good, n = probe(model)
+        reads.append(n)
+        wins += good
+    return wins >= need, reads
 
 
 def probe(model: str = "qwen2.5:0.5b") -> tuple[bool, int]:
@@ -96,9 +128,28 @@ def probe(model: str = "qwen2.5:0.5b") -> tuple[bool, int]:
 LAST_PROBE: dict = {}
 
 
-def muscle():
-    """谱探：CANDIDATES 从大到小，探针全对者上任；全不过则 None
-    （consult 如实交人）。探针读数留 LAST_PROBE 供展示。"""
+def _cache_path() -> Path:
+    p = Path(__file__).resolve().parent.parent / ".hippo_work"
+    p.mkdir(parents=True, exist_ok=True)
+    return p / "judge_muscle_cache.json"
+
+
+def muscle(cache_hours: float = 6.0):
+    """谱探＋多数决上任，结果缓存 cache_hours 小时（consult 每次
+    调用不重付探针成本——12-14 实测无缓存版 54 推断/次直接超时）。
+    缓存含 model/时间/探针读数；过期或读坏＝重探（坏缓存自愈）。"""
+    cp = _cache_path()
+    if cp.is_file():
+        try:
+            d = json.loads(cp.read_text("utf-8"))
+            age = time.time() - d.get("ts", 0)
+            if 0 <= age < cache_hours * 3600 and d.get("model"):
+                LAST_PROBE.update({"model": d["model"],
+                                   "reads": d.get("reads"),
+                                   "from_cache": True})
+                return lambda prompt: _ask_prompt(prompt, d["model"])
+        except (OSError, ValueError):
+            pass                      # 坏缓存＝重探
     try:
         urllib.request.urlopen("http://127.0.0.1:11434/api/tags",
                                timeout=5)
@@ -107,11 +158,21 @@ def muscle():
         return None
     tried = []
     for model in CANDIDATES:
-        good, n = probe(model)
+        good1, n = probe(model)       # 单轮初选
         tried.append(f"{model}:{n}/6")
-        if good:
-            LAST_PROBE["tried"] = tried
-            return lambda prompt: _ask_prompt(prompt, model)
+        if good1:
+            good, reads = probe_majority(model)   # 多数决确认
+            tried[-1] += f"→多数决{reads}"
+            if good:
+                LAST_PROBE.update({"model": model, "tried": tried,
+                                   "reads": reads})
+                try:
+                    cp.write_text(json.dumps(
+                        {"model": model, "reads": reads,
+                         "ts": time.time()}, ensure_ascii=False), "utf-8")
+                except OSError:
+                    pass
+                return lambda prompt: _ask_prompt(prompt, model)
     LAST_PROBE["tried"] = tried
     return None
 

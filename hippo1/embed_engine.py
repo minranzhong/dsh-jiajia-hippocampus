@@ -18,14 +18,17 @@ class OllamaEmbedEncoder:
     name = "ollama-embed"
 
     def __init__(self, model: str = "bge-m3", base: str = "http://127.0.0.1:11434",
-                 instruct: str | None = None):
+                 instruct: str | None = None, mrl_dim: int | None = None):
         self.model = model
         self.base = base.rstrip("/")
         # qwen3 系官方用法（12-13 文档消化）：query 侧带
         # "Instruct: <task>\nQuery:<q>" 前缀、document 侧裸文本；
         # 本参数＝"此实例是 query 侧编码器"，文档侧另建无 instruct
         # 实例。instruct 进 fp＝换宇宙（存 vec 不可跨混）。
+        # mrl_dim（12-14 接，官方 MRL 客户端实现）：前导维截断＋
+        # L2 重归一；仅 qwen3 系等 MRL 模型可用；进 fp＝换宇宙。
         self.instruct = instruct
+        self.mrl_dim = mrl_dim
         self._cache: dict[str, list[float]] = {}
         self._fp = None                      # 首次编码后按实际维度定
 
@@ -34,12 +37,13 @@ class OllamaEmbedEncoder:
         if self._fp is None:
             v = self.encode("指纹锚")
             tag = "+ins" if self.instruct else ""
+            tag += f"+mrl{self.mrl_dim}" if self.mrl_dim else ""
             self._fp = f"ollama-{self.model}-{len(v)}d{tag}"
         return self._fp
 
     @property
     def dim(self) -> int:
-        tail = self.fp.split("-")[-1].replace("+ins", "")
+        tail = self.fp.split("-")[-1].split("+")[0]   # 剥 +ins/+mrl 标签
         return int(tail.rstrip("d"))
 
     def encode(self, text: str) -> list[float]:
@@ -56,6 +60,15 @@ class OllamaEmbedEncoder:
         vec = d["embeddings"][0]
         if not isinstance(vec, list) or not vec:
             raise RuntimeError(f"embedding 空返回（{self.model}）")
+        if self.mrl_dim:
+            if self.mrl_dim >= len(vec):
+                raise ValueError(
+                    f"mrl_dim {self.mrl_dim} ≥ 原维 {len(vec)}——"
+                    f"MRL 只降不升")
+            vec = vec[:self.mrl_dim]
+            norm = sum(x * x for x in vec) ** .5
+            if norm > 1e-12:
+                vec = [x / norm for x in vec]
         self._cache[text] = vec
         return vec
 

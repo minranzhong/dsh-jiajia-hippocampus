@@ -203,7 +203,10 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("query", help="要咨询的话")
     q.add_argument("--store", required=True, help="整理仓 json")
     q.add_argument("--judge", action="store_true",
-                   help="灰带启用 0.5B 判定（需 Ollama 已预热）")
+                   help="灰带启用判定肌肉（谱探上任，需 Ollama 在跑）")
+    q.add_argument("--dims", default="none", choices=["auto", "none"],
+                   help="auto＝临时决策预案：读查询坐标 top2 轴作优先"
+                        "判定维度注入 judge（会话级，不落盘不进尺系）")
 
     q = sub.add_parser("export",
                        help="主动执行结果导出：整理仓→三引擎完整向量库")
@@ -254,6 +257,42 @@ def _default_registry() -> str:
                 return str(x)
     return str(cands[0])      # 全缺/全空→交 load 显式炸
 
+
+def _top_dims(query: str, enc, n: int = 2) -> list:
+    """临时决策预案：查询的两段式坐标 top-n 轴名（sin 最小者）。"""
+    from math import sqrt
+    from .registry import Registry as _R
+    from .spec import RulerSpec as _RS
+    from dataclasses import replace as _rp
+    cand = []
+    for base in (Path(__file__).resolve().parents[2] / "06_通用尺",
+                 Path(__file__).resolve().parents[1] / "06_通用尺",
+                 Path(__file__).resolve().parent / "registry"):
+        p = base / "注册表_定稿.json"
+        if p.is_file():
+            cand.append(p)
+            break
+    if not cand:
+        return []
+    reg = _R.load(str(cand[0]), enc=enc)
+    sv = enc.encode(query)
+    scored = []
+    for e in reg.entries.values():
+        if e.role != "axis":
+            continue
+        sp = _rp(e.to_spec(), origin=None, anchor_fp=None,
+                 encoder_fp=None)
+        best = 9.9
+        for lv, a in sp.anchors.items():
+            av = enc.encode(a)
+            den = (sum(x * x for x in sv) ** .5) * \
+                  (sum(x * x for x in av) ** .5)
+            c = (sum(x * y for x, y in zip(sv, av)) / den) \
+                if den > 1e-12 else 0.0
+            best = min(best, sqrt(max(0.0, 1.0 - c * c)))
+        scored.append((best, sp.name))
+    scored.sort()
+    return [nm for _, nm in scored[:n]]
 
 def _axis_ids(enc, registry=None) -> set:
     from .registry import Registry as _R
@@ -645,18 +684,22 @@ def main(argv=None) -> int:
         vs = _VS2(mate if mate.is_file() else p, p, enc, _BS())
         ask = None
         if args.judge:
-            def ask(q):
-                import json as _j
-                import urllib.request as _u
-                body = _j.dumps({"model": "qwen2.5:0.5b", "prompt": q,
-                                 "options": {"temperature": 0,
-                                             "num_predict": 2,
-                                             "stop": ["。", "．", "."]},
-                                 "stream": False}).encode()
-                r = _u.Request("http://127.0.0.1:11434/api/generate", body,
-                               {"Content-Type": "application/json"})
-                with _u.urlopen(r, timeout=240) as resp:
-                    return _j.loads(resp.read())["response"].strip()
+            from . import judge_muscle as _JM
+            base = _JM.muscle()   # 谱探＋多数决探针全过才给
+            if base is None:
+                pr = _JM.LAST_PROBE
+                why = (f"探针轨迹 {pr.get('tried')}" if pr
+                       else "ollama 未探活")
+                print(f"⚠ 判定肌肉未就位（{why}）——灰带如实交人 gear5")
+            elif getattr(args, "dims", "none") == "auto":
+                dims = _top_dims(args.query, _BS())
+                if dims:
+                    print(f"⚠ 临时决策预案：优先维度 {dims}"
+                          f"（会话级，不落盘不进尺系）")
+                ask = (lambda p, _b=base, _d=dims:
+                       _b(p + _JM.dims_note(_d)))
+            else:
+                ask = base
         res = _cc(args.query, vs, ollama_ask=ask)
         lines = [f"档位 gear{res['gear']}｜{res['verdict']}"
                  f"｜{res['ms']}ms"] + [
