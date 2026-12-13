@@ -191,7 +191,8 @@ def main():
 
     # 版本串四处一致性自检（改进②：VERSION 单一真源对账三处文档）
     import re as _re
-    seen = {"setup.VERSION": VERSION}
+    vref = "v" + VERSION          # 文档侧统一带 v 前缀，对账先归一
+    seen = {"setup.VERSION": vref}
     rd = (HERE / "README.md").read_text("utf-8", errors="ignore")
     m = _re.search(r"（(v[\d.]+-?\w*)）", rd)
     seen["README 标题"] = m.group(1) if m else "?"
@@ -200,11 +201,11 @@ def main():
     cd = (HERE / "CHANGELOG.md").read_text("utf-8", errors="ignore")
     m = _re.search(r"## (v[\d.]+-?\w*)", cd)
     seen["CHANGELOG 首条"] = m.group(1) if m else "?"
-    bad_v = {k: v for k, v in seen.items() if v != VERSION}
+    bad_v = {k: v for k, v in seen.items() if v != vref}
     if not bad_v:
-        ok(f"版本串四处一致：{VERSION}")
+        ok(f"版本串四处一致：{vref}")
     else:
-        good = fail(f"版本串漂移：{bad_v}（真源 setup.VERSION={VERSION}）")
+        good = fail(f"版本串漂移：{bad_v}（真源 setup.VERSION={vref}）")
 
     # 注册落账
     (HERE / ".hippo").write_text(json.dumps(
