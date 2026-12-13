@@ -29,7 +29,7 @@
 上手：`python setup.py`（一键自检＋注册＋演示仓）→
 `python -m hippo1.cli consult "主张" --store 演示/demo_整.json` →
 仓五件套 `audit / view / sleep / consult / export` →
-神经与牌层 `nerve / cards` → 详见 说明书.md（30 节）。
+神经与牌层 `nerve / cards` → 详见 说明书.md（29 节）。
 
 纪律：一切产物 writable=false；闸判据必须是本仓不变量（G1 认坐标
 真值不认标签）；入仓必携稀疏绝对坐标＋source＋links（仓宪法，

@@ -78,7 +78,7 @@ def main() -> int:
         body = (f"# {dname}\n\n{purpose}\n\n"
                 f"## 文件清单（自动生成本段，重跑 gen_folder_readme 刷新）\n\n"
                 f"| 文件 | 说明 |\n|---|---|\n" + "\n".join(rows) +
-                f"\n\n<!-- 生成时间 {time.strftime('%F %T')}，勿手改清单段 -->\n")
+                "\n\n<!-- 清单段自动生成，勿手改；重跑 gen_folder_readme 刷新 -->\n")
         (d / "README.md").write_text(body, "utf-8")
         made += 1
     print(f"文件夹 README 生成：{made} 个目录 ✓")
