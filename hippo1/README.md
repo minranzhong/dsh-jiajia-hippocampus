@@ -53,6 +53,6 @@
 | `sweep.py` | sweep.py —— 第二十二层·全山巡检（每层自己高效遍历，一条令全山跑 |
 | `vector_store.py` | vector_store.py —— 第二十一层·向量存储管理库（定纲：容器守，不参数守 |
 | `vectorlib.py` | vectorlib.py —— 向量基建三件套：引擎自动配置、永久记忆库、外库路由。 |
-| `view.py` | view.py —— 活仓实时视图（第二十三层呈现件，12-10 定档： |
+| `view.py` | view.py —— 活仓实时视图（第二十三层呈现件，哥哥 12-10 令： |
 
 <!-- 清单段自动生成，勿手改；重跑 gen_folder_readme 刷新 -->
