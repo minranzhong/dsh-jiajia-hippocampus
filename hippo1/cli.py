@@ -38,8 +38,23 @@ def _dump(obj) -> None:
     print(json.dumps(obj, ensure_ascii=False, indent=2))
 
 
+GROUP_INDEX = """
+命令组索引（25 命令按场景七组；外部经验同构：工具多则选错→按场景拆）：
+  坐标读数   read rooms lookup route registry freeze langcheck
+  仓与治理   accept register regrade audit sweep merge changelog
+  整理管线   organize sentinel suspects
+  检索路由   consult export view activity
+  神经代谢   nerve sleep cards
+  场景造尺   house concepts
+  工程交付   （setup.py 一键自检 · 样本/ 模板与机检器）
+"""
+
+
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="hippo1", description="海马体 V1 · 坐标系统（大房子）")
+    p = argparse.ArgumentParser(
+        prog="hippo1", description="海马体 V1 · 坐标系统（大房子）",
+        epilog=GROUP_INDEX,
+        formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
 
     q = sub.add_parser("accept", help="验收：六问算法闸（这把尺能不能当走廊）")
