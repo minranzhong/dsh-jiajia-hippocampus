@@ -8,6 +8,7 @@
 |---|---|
 | `__init__.py` | hippo1 —— 海马体 V1 · 坐标系统（大房子 · 三种尺 · 递归造房子 |
 | `activity.py` | activity.py —— 活动层：推理 / 熔炼 / 尺间信息组织 |
+| `card_layer.py` | card_layer.py —— 经验牌层机制件（第二十九层·应用环 |
 | `cascade.py` | cascade.py —— 触发环：整理→识别→压缩→推理→再循环。 |
 | `changelog.py` | changelog.py —— 第十六层·变更台账（文件版本演变轨迹 |
 | `cli.py` | cli.py —— 命令行入口：accept / read / rooms / lookup / house / register / re |
@@ -53,4 +54,4 @@
 | `vectorlib.py` | vectorlib.py —— 向量基建三件套：引擎自动配置、永久记忆库、外库路由。 |
 | `view.py` | view.py —— 活仓实时视图（第二十三层呈现件，12-10 定档： |
 
-<!-- 生成时间 2026-12-13 00:41:26，勿手改清单段 -->
+<!-- 生成时间 2026-12-13 23:58:17，勿手改清单段 -->

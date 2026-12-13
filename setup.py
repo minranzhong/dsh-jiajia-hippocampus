@@ -174,9 +174,21 @@ def main():
     else:
         print(f"  ⚠ 文件夹 README 生成未成：{(r2.stderr or '')[-80:]}")
 
+    # 文档死链体检闸（12-13 经验库自主开发改进①：S40 牌驱动——
+    # 口头要求转可检组件；link_check 死链>0 即 setup 不绿）
+    r3 = subprocess.run([PY, str(HERE / "样本" / "link_check.py")],
+                        cwd=str(HERE), capture_output=True, text=True,
+                        timeout=120, encoding="utf-8", errors="replace")
+    tail = (r3.stdout or "").strip().splitlines()
+    if r3.returncode == 0:
+        ok(f"文档死链体检：{tail[-1] if tail else '零死链'}")
+    else:
+        good = fail(f"文档死链体检未过：{(tail[-1] if tail else '')}"
+                    f"｜{(r3.stdout or '')[-120:]}")
+
     # 注册落账
     (HERE / ".hippo").write_text(json.dumps(
-        {"version": "1.28.0", "workspace": str(work),
+        {"version": "1.28.0-beta", "workspace": str(work),
          "registered_at": __import__("time").strftime("%F %T")},
         ensure_ascii=False, indent=1), "utf-8")
 
