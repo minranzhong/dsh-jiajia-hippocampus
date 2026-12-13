@@ -27,6 +27,7 @@
 | `highdim.py` | highdim.py —— 高维整理层：方法库目录队列（方法由大模型撰写 |
 | `house.py` | house.py —— 递归造房子：接住 |
 | `intent.py` | intent.py —— 第十九层·意图文件（后台佳佳的自主调用胶囊 |
+| `judge_muscle.py` | judge_muscle.py —— 灰带判定肌肉（consult gear3 的实现侧 |
 | `memory_manager.py` | memory_manager.py —— 记忆管理器（第二十六层·服务管理层 |
 | `micro.py` | micro.py —— 小模型层：0.5B 高维分类器（深度整理才点亮 |
 | `modelrouter.py` | modelrouter.py —— 模型路由：小模型住进插件（内置打底＋目录注册＋优雅降级 |
@@ -54,4 +55,4 @@
 | `vectorlib.py` | vectorlib.py —— 向量基建三件套：引擎自动配置、永久记忆库、外库路由。 |
 | `view.py` | view.py —— 活仓实时视图（第二十三层呈现件，12-10 定档： |
 
-<!-- 生成时间 2026-12-14 00:01:12，勿手改清单段 -->
+<!-- 生成时间 2026-12-14 00:28:39，勿手改清单段 -->

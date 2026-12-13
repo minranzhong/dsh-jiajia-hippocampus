@@ -625,17 +625,12 @@ def main(argv=None) -> int:
         vs = _VS3(mate if mate.is_file() else p, p, enc, _BS3())
         ask = None
         if args.judge:
-            import urllib.request as _u
-            def ask(q):
-                body = json.dumps({"model": "qwen2.5:0.5b", "prompt": q,
-                                   "options": {"temperature": 0,
-                                               "num_predict": 2,
-                                               "stop": ["。", "．", "."]},
-                                   "stream": False}).encode()
-                r = _u.Request("http://127.0.0.1:11434/api/generate",
-                               body, {"Content-Type": "application/json"})
-                with _u.urlopen(r, timeout=240) as resp:
-                    return json.loads(resp.read())["response"].strip()
+            from . import judge_muscle as _JM
+            ask = _JM.muscle()   # 探活＋3正3负全过才给
+            if ask is None:
+                pr = _JM.LAST_PROBE
+                why = (f"探针 {pr.get('n', 0)}/6，错判 {pr.get('wrong')}" if pr else "ollama 未探活")
+                print(f"⚠ 判定肌肉未就位（{why}）——灰带如实交人 gear5")
         res = vs.export_full(args.out, judge=ask)
         out(res, f"完整向量库导出 ✓ {res['out']}｜{res['n']} 条｜"
                  f"0.5B 裁 {res['n_judged']} 条")

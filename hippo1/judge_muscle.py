@@ -1,0 +1,110 @@
+r"""judge_muscle.py —— 灰带判定肌肉（consult gear3 的实现侧）
+
+consult 的五档路由里 gear3（灰带）需要一个小模型裁"是否一回事"。
+本件是那块肌肉的正式组件（此前内联在 cli，12-13 组件化）：
+
+  PROMPT   ＝ judge_calibrate.py 校准过的格式（prompt 也是工程件）
+  ask()    ＝ 白名单兜底：只认 是/否/不确定 开头，其余一律
+              "不确定"（外部经验同构：输出靠示例强约束＋校验
+              兜底——垃圾答落 gear4 误判"无关"是老内联版的真病）
+  probe()  ＝ 3 正 3 负校准探针，全对才许守灰带（校准纪律：
+              判定引擎自己先被判定）
+  muscle() ＝ 探活 11434＋probe 通过才返回 callable，否则 None
+              （consult 收到 None 如实报 gear5 交人，不硬裁）
+
+纪律：内核不直连进程之外的任何云；温度 0、num_predict 2、
+stop 句号——判定要短要稳要可复现。
+"""
+from __future__ import annotations
+
+import json
+import urllib.error
+import urllib.request
+
+PROMPT = ("判断两句话是否说同一件事（改述/换词同义也算同一件事）。"
+          "只回答一个字。\n"
+          "例：「把端口改成3080」与「调整端口号」→是；"
+          "「红烧肉做法」与「记忆入仓」→否。\n"
+          "话A：{a}\n话B：{b}\n回答（是/否）：")
+VALID = ("是", "否", "不确定")
+
+POS = [("把端口从3090改到3080然后重启服务", "服务端口调整后需要重新启动"),
+       ("重复灌同一条内容不会产生两份账", "同一记忆入仓两次不会双记账"),
+       ("整理好的记忆才能进正账仓库", "过完闸的内容才允许写入正式库")]
+NEG = [("红烧肉怎么做才入味", "记忆重复灌入会不会两份账"),
+       ("今天天气适合跑步吗", "向量编码之后无法反推原文"),
+       ("股票分红税务怎么处理", "端口改完要重启吗")]
+
+
+def _raw(prompt: str, timeout: int = 240) -> str:
+    body = json.dumps({"model": "qwen2.5:0.5b", "prompt": prompt,
+                       "options": {"temperature": 0, "num_predict": 4,
+                                   "stop": ["。", "．", "."]},
+                       "stream": False}).encode()
+    req = urllib.request.Request("http://127.0.0.1:11434/api/generate",
+                                 body, {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read())["response"].strip()
+
+
+def ask(a: str, b: str) -> str:
+    """白名单兜底判定：非 是/否/不确定 开头一律不确定（gear5 交人）。"""
+    try:
+        ans = _raw(PROMPT.format(a=a[:100], b=b[:100]))[:6]
+    except (urllib.error.URLError, OSError, ValueError):
+        return "不确定"
+    for v in VALID:
+        if ans.startswith(v):
+            return v
+    return "不确定"
+
+
+def probe() -> tuple[bool, int]:
+    """3 正 3 负校准探针。返回 (全对?, 对数)；错判明细留 LAST_PROBE。"""
+    global LAST_PROBE
+    ok = 0
+    wrong = []
+    for a, b in POS:
+        got = ask(a, b)
+        if got == "是":
+            ok += 1
+        else:
+            wrong.append((a[:14], b[:14], got))
+    for a, b in NEG:
+        got = ask(a, b)
+        if got == "否":
+            ok += 1
+        else:
+            wrong.append((a[:14], b[:14], got))
+    LAST_PROBE = {"ok": ok == 6, "n": ok, "wrong": wrong}
+    return ok == 6, ok
+
+
+LAST_PROBE: dict = {}
+
+
+def muscle():
+    """探活＋校准全过才给 callable；否则 None（consult 如实交人）。
+    探针读数留 LAST_PROBE 供调用方如实展示（报而不裁）。"""
+    try:
+        urllib.request.urlopen("http://127.0.0.1:11434/api/tags",
+                               timeout=5)
+    except (urllib.error.URLError, OSError):
+        LAST_PROBE.clear()
+        return None
+    good, n = probe()
+    if not good:
+        return None
+    return _ask_prompt
+
+
+def _ask_prompt(prompt: str) -> str:
+    """consult 注入接口：吃完整 prompt（含话A/话B），吐白名单答案。"""
+    try:
+        ans = _raw(prompt)[:6]
+    except (urllib.error.URLError, OSError, ValueError):
+        return "不确定"
+    for v in VALID:
+        if ans.startswith(v):
+            return v
+    return "不确定"
