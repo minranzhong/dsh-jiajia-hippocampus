@@ -23,6 +23,7 @@
   测不出——setup 增设核心命令真跑段）；consult 跨宇宙维度诚实
   （存量 vec 与当前引擎不符即现算）；fire 坏台账自愈（JSONDecode
   不再猝死神经）；ctx falsy 引用陷阱。
+- **灰带判定肌肉 judge_muscle（consult gear3 实现侧）**：谱探上任制（qwen3.8→r1:8b→0.5b 探针全对者上任）＋白名单兜底（垃圾答→不确定）＋3正3负探针自证＋校准读数如实档（大模型 0/6 不跟一字约束、探针波动公示）；gear3 验证矩阵全格✓。
 - **经验牌层应用环 card_layer（第二十九层）**：牌层补"使用"
   一半——cli cards 磁铁召回候选（报而不裁，dry-run 默认）＋
   --apply 显式写回 reality/count/last_hit（原子写）；机制随包
