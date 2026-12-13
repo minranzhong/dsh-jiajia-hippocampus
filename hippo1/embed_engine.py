@@ -17,9 +17,15 @@ from pathlib import Path
 class OllamaEmbedEncoder:
     name = "ollama-embed"
 
-    def __init__(self, model: str = "bge-m3", base: str = "http://127.0.0.1:11434"):
+    def __init__(self, model: str = "bge-m3", base: str = "http://127.0.0.1:11434",
+                 instruct: str | None = None):
         self.model = model
         self.base = base.rstrip("/")
+        # qwen3 系官方用法（12-13 文档消化）：query 侧带
+        # "Instruct: <task>\nQuery:<q>" 前缀、document 侧裸文本；
+        # 本参数＝"此实例是 query 侧编码器"，文档侧另建无 instruct
+        # 实例。instruct 进 fp＝换宇宙（存 vec 不可跨混）。
+        self.instruct = instruct
         self._cache: dict[str, list[float]] = {}
         self._fp = None                      # 首次编码后按实际维度定
 
@@ -27,17 +33,22 @@ class OllamaEmbedEncoder:
     def fp(self) -> str:
         if self._fp is None:
             v = self.encode("指纹锚")
-            self._fp = f"ollama-{self.model}-{len(v)}d"
+            tag = "+ins" if self.instruct else ""
+            self._fp = f"ollama-{self.model}-{len(v)}d{tag}"
         return self._fp
 
     @property
     def dim(self) -> int:
-        return int(self.fp.split("-")[-1].rstrip("d"))
+        tail = self.fp.split("-")[-1].replace("+ins", "")
+        return int(tail.rstrip("d"))
 
     def encode(self, text: str) -> list[float]:
         if text in self._cache:
             return self._cache[text]
-        body = json.dumps({"model": self.model, "input": text}).encode()
+        payload = text
+        if self.instruct:
+            payload = f"Instruct: {self.instruct}\nQuery:{text}"
+        body = json.dumps({"model": self.model, "input": payload}).encode()
         req = urllib.request.Request(self.base + "/api/embed", body,
                                      {"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=120) as r:
@@ -112,7 +123,7 @@ class BailianEmbedEncoder:
 
 
 class OnnxEmbedEncoder:
-    """吸附层第二档（主人 12-12 双层引擎定案）：本地 ONNX bge-small-zh。
+    """吸附层第二档（哥哥 12-12 双层引擎定案）：本地 ONNX bge-small-zh。
 
     坐标层定盘星＝builtin-sem 不随本件变——**换磁铁不重冻**；
     本件只影响吸附动作（聚类/联想/导航）质量。
@@ -123,17 +134,36 @@ class OnnxEmbedEncoder:
     没装的用户拿完整功能库，装了的人吸附变聪明，两边账本互通。
     """
     name = "onnx-embed"
-    fp = "onnx-bge-small-zh-512d"
-    BASE = "https://hf-mirror.com/Xenova/bge-small-zh-v1.5/resolve/main"
-    FILES = {"vocab.txt": "vocab.txt",
-             "onnx/model_quantized.onnx": "model_quantized.onnx"}
+    fp = "onnx-bge-small-zh-512d"          # 实例化按 engine 覆盖
+    # 引擎档案（均 MIT 可捆绑，见 LICENSES.md；磁铁按场景分工·哥哥改判）
+    ENGINES = {
+        "bge-small-zh": {          # 中文记忆库默认磁铁
+            "sub": "",             # 根目录（兼容首建缓存）
+            "repo": "https://hf-mirror.com/Xenova/bge-small-zh-v1.5"
+                    "/resolve/main",
+            "files": {"vocab.txt": "vocab.txt",
+                      "onnx/model_quantized.onnx": "model_quantized.onnx"},
+            "fp": "onnx-bge-small-zh-512d"},
+        "minilm": {                # 代码/英文场景专用磁铁
+            "sub": "minilm",
+            "repo": "https://hf-mirror.com/Xenova/all-MiniLM-L6-v2"
+                    "/resolve/main",
+            "files": {"vocab.txt": "vocab.txt",
+                      "onnx/model_quantized.onnx": "model_quantized.onnx"},
+            "fp": "onnx-minilm-L6-v2-384d"},
+    }
     CACHE_DIR = Path.home() / ".hippo1" / "embed_cache"
 
-    def __init__(self, cache_dir: Path | None = None, fetch: bool = False):
-        self.dir = Path(cache_dir or self.CACHE_DIR)
-        if not self.available(self.dir):
+    def __init__(self, engine: str = "bge-small-zh",
+                 cache_dir: Path | None = None, fetch: bool = False):
+        prof = self.ENGINES[engine]
+        self.engine = engine
+        self.fp = prof["fp"]
+        self._prof = prof
+        self.dir = Path(cache_dir or self.CACHE_DIR) / prof["sub"]
+        if not self.available(engine, cache_dir):
             raise RuntimeError(
-                "onnx 吸附引擎缓存未就绪（缺模型文件或 onnxruntime 未装）"
+                f"onnx 磁铁[{engine}]缓存未就绪（缺模型或 onnxruntime 未装）"
                 "——显式 OnnxEmbedEncoder.fetch() 首跑下载，引擎链不静默拉")
         if fetch:
             self._download()
@@ -142,8 +172,10 @@ class OnnxEmbedEncoder:
         self._load_model()
 
     @classmethod
-    def available(cls, cache_dir: Path | None = None) -> bool:
-        d = Path(cache_dir or cls.CACHE_DIR)
+    def available(cls, engine: str = "bge-small-zh",
+                  cache_dir: Path | None = None) -> bool:
+        prof = cls.ENGINES[engine]
+        d = Path(cache_dir or cls.CACHE_DIR) / prof["sub"]
         if not (d / "model_quantized.onnx").is_file():
             return False
         try:
@@ -153,10 +185,15 @@ class OnnxEmbedEncoder:
             return False
 
     @classmethod
-    def fetch(cls, cache_dir: Path | None = None) -> dict:
+    def fetch(cls, engine: str = "bge-small-zh",
+              cache_dir: Path | None = None) -> dict:
         """显式首跑下载（装磁铁是用户/主人的动作，不是链的自动行为）。"""
+        prof = cls.ENGINES[engine]
         o = object.__new__(cls)
-        o.dir = Path(cache_dir or cls.CACHE_DIR)
+        o.engine = engine
+        o.fp = prof["fp"]
+        o._prof = prof
+        o.dir = Path(cache_dir or cls.CACHE_DIR) / prof["sub"]
         o.dir.mkdir(parents=True, exist_ok=True)
         return o._download()
 
@@ -166,10 +203,10 @@ class OnnxEmbedEncoder:
         ledger = self.dir / "cache.json"
         led = json.loads(ledger.read_text("utf-8")) if ledger.is_file() else {}
         got = {}
-        for remote, local in self.FILES.items():
+        for remote, local in self._prof["files"].items():
             dst = self.dir / local
             if not dst.is_file():
-                req = urllib.request.Request(f"{self.BASE}/{remote}",
+                req = urllib.request.Request(f"{self._prof['repo']}/{remote}",
                                              headers={"User-Agent": "Mozilla/5.0"})
                 tmp = dst.with_suffix(dst.suffix + ".tmp")
                 with urllib.request.urlopen(req, timeout=600) as r, \
