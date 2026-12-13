@@ -42,7 +42,7 @@ python hippo.py registry                     # 看全部 18 把冻结尺
 ```
 
 没有 PYTHONPATH、没有配置文件、没有前置知识——`hippo.py` 是唯一要认识的入口，
-默认数据（`registry\注册表_定稿.json`）就在包里。
+默认数据（`06_通用尺/注册表_定稿.json`）就在包里。
 
 ## 向量引擎与向量库（自动配置，不用下载任何东西）
 
@@ -193,7 +193,7 @@ python hippo.py consult "你的问题或新记忆" --store 整理仓.json [--jud
    合出凝练候选）；
 3. **声明界定**（`when`：什么问题归这个流程管——AI 读 when 选路）。
 
-现成样例：`04_样本\playbook_字面到语义凝练.json`（长记忆→可检索的一句话）。
+现成样例：`样本/绕话压力测试_合成样例.json`（长记忆→可检索的一句话）。
 
 ```python
 from hippo1 import load_playbook, describe, run as playbook_run
