@@ -1,4 +1,4 @@
-r"""nerve_signals.py —— 第二十七层：神经信号脚本层（主人 12-12 定案）
+r"""nerve_signals.py —— 第二十七层：神经信号脚本层（哥哥 12-12 定案）
 
 原理（海马体功能推演）：高频遍历的前提是"一个方向整理完了"——
 整理完 ≠ 结束，而是**发信号**：信号沿神经节点链路传导
@@ -21,17 +21,16 @@ from pathlib import Path
 
 
 def _ledger_path() -> Path:
-    """台账地址三级策略（云审计修复：固定路径在分发环境不存在时
-    fire 不崩但台账**静默丢失**——神经活动必须可审计，地址解析
-    不了就退到包工作区，绝不静默丢账）：
-    ① HIPPO_HOME 环境变量显式指定；② 宿主件树约定目录存在照旧；
-    ③ 分发环境落包根 .hippo_work/。台账**数据**从不随包分发——
-    包里只有神经系统，没有谁的神经活动记录。"""
+    """台账地址三级策略（12-12 云审计 T5 修：分发环境无 12_整理实测
+    目录，旧硬编码路径 fire 不崩但台账**静默丢失**——神经活动必须
+    可审计，地址解析不了就退到包工作区，绝不静默丢账）：
+    ① HIPPO_HOME 环境变量显式指定；② 母体件树路径存在照旧；
+    ③ 分发环境落包根 .hippo_work/。"""
     env = os.environ.get("HIPPO_HOME")
     if env:
         return Path(env) / "神经信号台账.json"
     p = Path(__file__).resolve().parent.parent.parent \
-        / "整理实测" / "判据" / "神经信号台账.json"
+        / "12_整理实测" / "判据" / "神经信号台账.json"
     if p.parent.is_dir():
         return p
     return Path(__file__).resolve().parent.parent / ".hippo_work" \
@@ -74,8 +73,14 @@ def fire(signal: str, ctx: dict | None = None) -> dict:
             trace.append({"step": name, "error": f"{type(e).__name__}: {e}"})
             ok = False
             break                          # 断链上报，不硬续
+    # ctx 摘要入台账（12-14 补欠账：不留 ctx 则"哪个方向完成"不可溯；
+    # 截 200 字防膨胀，键值原样存）
+    try:
+        ctx_s = json.dumps(ctx, ensure_ascii=False)[:200]
+    except (TypeError, ValueError):
+        ctx_s = str(ctx)[:200]
     rec = {"at": time.strftime("%F %T"), "signal": signal, "ok": ok,
-           "steps": trace}
+           "ctx": ctx_s, "steps": trace}
     try:
         # 12-12 云沙箱实锤修复：坏台账抛 JSONDecodeError（ValueError
         # 分支），except OSError 接不住→fire 全崩——台账一次损坏
