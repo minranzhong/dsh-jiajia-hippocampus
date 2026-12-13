@@ -150,7 +150,7 @@ def build_parser() -> argparse.ArgumentParser:
     q = sub.add_parser("audit",
                        help="仓宪法体检：逐向量查坐标/来源/联系/浮房（C1-C4）")
     q.add_argument("--store", required=True,
-                   help="仓 json（如 你的仓名_63_整.json，items 结构）")
+                   help="仓 json（items 结构，演示仓见 演示/ 目录）")
     q.add_argument("--registry", default=None, help="尺注册表 json（默认包内定稿）")
     q.add_argument("--radius", type=float, default=0.722)
 
@@ -166,6 +166,15 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("signal", nargs="?", default="", help="信号名（空＝列通路）")
     q.add_argument("--direction", default="", help="direction_done 方向上下文")
     q.add_argument("--history", action="store_true", help="看最近传导记录")
+
+    q = sub.add_parser("cards", help="经验牌层应用环：磁铁召回候选＋"
+                       "应用写回（默认 dry-run，--apply 才记账）")
+    q.add_argument("query", nargs="?", default="", help="现状/问题描述")
+    q.add_argument("--layer", default=None,
+                   help="牌层 json 路径（数据是你的资产，机制随包）")
+    q.add_argument("--topk", type=int, default=3)
+    q.add_argument("--apply", action="store_true",
+                   help="把命中候选记为已应用（reality/count/last_hit）")
 
     q = sub.add_parser("sleep",
                        help="睡眠重放：高频遍历 N 轮整理（无缝衔接，毫秒级成本）")
@@ -221,9 +230,13 @@ def _default_registry() -> str:
              Path(__file__).resolve().parents[2] / "registry"
              / "注册表_定稿.json"]
     for x in cands:
-        if x.is_file() and len(json.loads(x.read_text(
-                encoding="utf-8")).get("entries", [])) > 0:
-            return str(x)
+        # FIX-PNT-1213：真表 schema 键是 rulers（registry.save 写 "rulers"），
+        # 旧判定只看 entries→母体真表恒被跳过后回退到不存在的 cands[0]，
+        # register 类命令无 --registry 必炸 FileNotFoundError（12-13 实测）。
+        if x.is_file():
+            _d = json.loads(x.read_text(encoding="utf-8"))
+            if len(_d.get("rulers") or _d.get("entries") or []) > 0:
+                return str(x)
     return str(cands[0])      # 全缺/全空→交 load 显式炸
 
 
@@ -657,6 +670,41 @@ def main(argv=None) -> int:
         r = fire(args.signal, {"direction": args.direction})
         print(json.dumps(r, ensure_ascii=False, indent=1))
         return 0 if r["ok"] else 1
+
+    if args.cmd == "cards":
+        from . import card_layer as CL
+        from .embed_engine import OnnxEmbedEncoder
+        layer_p = args.layer or (Path(__file__).resolve().parent.parent
+                                 / ".hippo_work" / "cards.json")
+        layer = CL.load(layer_p)
+        if not layer.get("cards"):
+            print(f"牌层为空或不存在：{layer_p}（--layer 指你自己的牌层）")
+            return 1
+        if not args.query:
+            n_applied = sum(1 for c in layer["cards"].values()
+                            if c.get("reality") == "已应用")
+            print(f"牌层 {layer_p}：{len(layer['cards'])} 张 · "
+                  f"已应用 {n_applied} · 待应用 "
+                  f"{len(layer['cards']) - n_applied}")
+            return 0
+        try:
+            m = OnnxEmbedEncoder("bge-small-zh")
+        except Exception:  # noqa: BLE001
+            print("磁铁不可用：cards 召回需 bge-small-zh（fetch 一次）")
+            return 1
+        rows = CL.hit(layer, args.query, m, args.topk)
+        print(f"牌层召回候选 top{len(rows)}（磁铁报而不裁，采信回牌原文）：")
+        for sc, cid, c in rows:
+            print(f"  [{sc:.3f}] {cid} {c.get('牌', '')[:60]}"
+                  f" ｜ reality={c.get('reality', '?')}"
+                  f" 用过{c.get('apply_count', 0)}次")
+        if args.apply:
+            changed = CL.mark(layer, [cid for _, cid, _ in rows])
+            CL.save(layer_p, layer)
+            print("应用写回:", changed)
+        else:
+            print("（dry-run：加 --apply 才写回应用记录）")
+        return 0
 
     if args.cmd == "sleep":
         ax = _axis_ids(enc, getattr(args, "registry", None))

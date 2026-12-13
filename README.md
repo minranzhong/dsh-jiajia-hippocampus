@@ -1,101 +1,11 @@
-# dsh-jiajia-hippocampus · dsh佳佳海马体插件（v1.28.0-beta）
+# 佳佳的海马体插件（v1.28.0）
 
-**EN**: A coordinate system that gives every memory a room number — an offline,
-zero-dependency memory *organizing* engine (not a retrieval tool) modeled on the
-biological hippocampus: consolidation, pattern separation, forgetting curves,
-sleep replay, and event-driven reflex arcs. Sin-distance verdicts, honest
-"unmeasurable" answers, and a frozen coordinate layer that keeps readings
-identical across machines. Python stdlib only; optional ONNX magnets.
-
-## 功能总览（八组能力，28 层内核）
-
-| 能力组 | 干什么 | 关键件 |
-|---|---|---|
-| **坐标读数** | 任何主张喂进尺系，得到"落在哪个房间、凭什么、测不测得出"；sin 距离唯一判定，cos 只记录 | `read.py` `semtable.py` `hippo.py ask/route` |
-| **仓与治理** | 六仓体系（宪法/记忆/脚本/dev/exp/导航）；入仓全收、**出口有闸**（只有合格记忆准 export）；audit 按轮、睡眠重放、遗忘衰减 | `vector_store.py` `vectorlib.py` `replay.py` `sweep.py` |
-| **整理管线** | 会话档案→记忆库六段（格式自适应/壳栈/内容态/聚合/条目/编排）；壳酶结构判定；哨兵六断言报而不裁；suspects 隔离区 | `organize.py` `enzyme.py` `sentinel.py` |
-| **检索路由** | 五档 consult（字面直答/语义/灰带交 0.5B 判定/静默/交人）；外部向量库 attach；三引擎完整导出 | `consult.py` `modelrouter.py` `micro.py` |
-| **双层引擎** | 坐标层定盘星（冻结宇宙，跨机一致）＋吸附层可换磁铁（ollama→本地 ONNX→云→查表，换磁铁不重冻）；引擎/库/记忆三管理器 | `embed_engine.py` `*_manager.py` |
-| **神经与代谢** | 神经信号层（register/fire/history 反射弧，事件驱动非轮询）；方向池两态机制（猜想→影子吸附→验证转正，见说明书 §15） | `nerve_signals.py` `cli nerve` |
-| **场景体系** | 场景前缀隔离（LIT-/PRG-）防情景打架；文学尺组（10 把尺 243 词暗层探测）；编程九站流程轴＋基因转录 | `spec.py` `场景资产/` |
-| **工程交付** | CLI 25 命令零依赖开箱；仪表盘双击即开；folder_guard 落盘守门（深度≤20/越界/环三闸）；文件夹 README 自动生成 | `cli.py` `folder_guard.py` `gen_folder_readme.py` |
-
-## 实战成绩（脱敏后；数字均为实测留痕，可复跑验证）
-
-| 场景 | 成绩 |
-|---|---|
-| 真实会话档案整理 | **77 会话 · 73,649 段** 多格式档案经六段管线入库，回测零人工判定闭环 |
-| 虚构/现实防污染 | 合成酒馆档案（虚构剧情海）实测：真实任务链**零误伤**，虚构条目入账但隔离 |
-| 睡眠层规模压测 | 千轮重放 **3.6 秒**，仓指纹逐位全等（幂等铁证） |
-| 跨机一致性 | 四仓抽查坐标漂移 **0**；锚句自读自锚漂移 **0**；陌生机器 setup/回归全绿 |
-| 经验代谢实战 | 五天 267 条工作日志 → 318 经验条目 → 51 互邻簇 → **31 张经验牌**（对账三闸全绿：可溯 100%、同簇档差 0 违例、锚贴合磁铁复算全过） |
-| 回归防护 | selftest **184 项**；脱敏机检六类红线 **137 件零命中**；批量改写有独立验证器对账契约 |
-| 双层引擎选型 | 磁铁实测：bge-small-zh 同义 0.709／minilm 代码场景 0.863／qwen3-embedding 3000 字 0.814 不塌缩；无关长句塌缩（0.892 假相似）由坐标层识破——**度量缺陷有数可查** |
-| 神经层质量审计 | 云端沙箱独立跑审计用例，实锤并修复 3 个真缺陷（坏台账猝死/分发环境静默丢账/ctx falsy 陷阱），复验全绿 |
-| 诚实边界 | n-gram 字面编码对非锚句覆盖率约 2.3%——**如实公布**，接语义磁铁后同一套尺系自动升级 |
-
-## 功能对标生物海马体（能力词索引）
-
-| 生物机制 | 本插件对应 | 入口 |
-|---|---|---|
-| 记忆编码/定位 | 坐标系统：sin 距离唯一判定落位 | `read.py` / `hippo.py ask` |
-| 模式分离（防混淆） | 一刀切无软归属＋灰带交人 | `consult.py` 五档路由 |
-| 突触巩固（睡眠重放） | 睡眠层高频遍历建窗 | `replay.py` / `sleep` |
-| 遗忘曲线 | 衰减与归档（千轮实测） | `sweep.py` / `decay` |
-| 关联网络 | 联系层共激活＋links 随行 | `vector_store.py` |
-| 情景分区 | 场景前缀 LIT-/PRG- 隔离 | `spec.py` scene 字段 |
-| 神经反射（事件驱动） | 神经信号层 register/fire | `nerve_signals.py` / `nerve` |
-| 元认知（知道自己不知道） | 测不出明说＋哨兵报而不裁 | `sentinel.py` / `suspects` |
-
-## 适合谁 · 不适合谁（期望管理，诚实优先）
-
-**适合**：
-- 想让 AI/脚本的记忆**可定位、可审计、可跨机复现**的人
-  （每条记忆有房间号＋证据，读数带原始向量）；
-- 有海量会话/工作日志要**整理成结构化经验**而非全文检索的人；
-- 零依赖环境（内网/离线/审计敏感）——Python 标准库跑通全部核心；
-- 想给自己的领域**造尺**（自定义度量坐标系）的人。
-
-**不适合**（用了会失望，直说）：
-- 想要"语义搜索替代品"的——本插件是**整理器官**不是搜索引擎，
-  多档路由是为裁决服务的，纯检索请直接用向量库；
-- 期待开箱就有高覆盖语义判定的——字面引擎对非锚句覆盖率约
-  2.3% 是**如实的空**，需自接语义编码器（见《附属引擎说明书》）；
-- 想拿现成经验库的——**真实经验数据不在本仓**（那是每个使用者
-  自己的资产），仓内只有壳模板与工具链，教你长自己的库。
-
-## 常见问题
-
-**Q: 为什么用 sin 判定而不是常见的余弦相似度？**
-A: 余弦只量夹角，把"贴不贴锚"和"偏哪个方向"混进一个数——
-不同记忆可以 cos 相同、长文稀释后 cos 崩掉却"看着还像"。
-sin 距离（对锚的垂直偏离）与 cos 记录分离后，"在不在"和
-"像不像"各归其位。详见《说明书》§25 铁律与设计文档。
-
-**Q: 能换 embedding 模型吗？要重冻吗？**
-A: 吸附层能换且**不用重冻**。坐标层是定盘星（内置查表宇宙，
-freeze 只锁它，保跨机一致）；吸附判定走可换磁铁（ollama/
-本地 ONNX/云端三件套）。动锚句才需重冻，换磁铁不重冻。
-
-**Q: 数据会上传吗？**
-A: 不会。核心零网络；可选磁铁引擎全部本地或自配端点，
-显式 fetch 不静默下载。仓文件就是本地 JSON，随时可查可迁。
-
-**Q: 版本怎么读？**
-A: 当前为 **v1.28.0-beta 内测态**——未正式发布的版本一律带
-beta 后缀；正式发布（1.x 承诺号）由维护者口令决定。
-
----
-
-# dsh佳佳海马体插件（v1.28.0-beta）
-
-> 引擎怎么选怎么接：见《附属引擎说明书.md》；许可依据见《LICENSES.md》；
-> 参与贡献与 AI 规矩见《CONTRIBUTING.md》。
+> 引擎怎么选怎么接：见《附属引擎说明书.md》；许可依据见《LICENSES.md》。
 
 > **先看这里**（打开包三步就能看见系统在干什么，不用"想起来"）：
 > 1. 双击 `演示/仪表盘.html` —— 向量库记录与活视图仪表盘（演示仓真数据）
 > 2. 跑 `python setup.py` —— 自检＋注册＋重刷演示仓
-> 3. 试 `python -m hippo1.cli consult "花盆到底是谁弄倒的" --store 演示/demo_整.json` —— 五档路由查询
+> 3. 试 `python -m hippo1.cli consult "花盆到底是谁弄倒的" --raw 演示/demo_生.json --tidy 演示/demo_整.json` —— 五档路由查询
 
 > **完整手册见 [`说明书.md`](说明书.md)**——26 节，每个示例都是实测输出。
 > 本 README 是速览；要动手，从说明书第 1 节"三分钟上手"开始。
@@ -113,6 +23,7 @@ beta 后缀；正式发布（1.x 承诺号）由维护者口令决定。
 | 管理层（26 层） | 引擎/库/记忆三管理器 | `hippo1/engine_manager.py` 等三件 |
 | **神经信号层（27 层）** | register/fire/history 反射弧 | `hippo1/nerve_signals.py`＋说明书 §14 |
 | 蓝图与两态机制 | 方向自繁殖、猜想→转正 | 说明书 §15（**数据不随包**——经验是接入方自己的资产，壳模板见 `场景资产/编程/经验牌壳模板.md`） |
+| 牌层应用环（29 层） | 召回候选＋应用写回（dry-run 默认） | `hippo1/card_layer.py`＋`cli cards` |
 | 落盘守门（28 层） | 建夹三重闸：深度≤20/越界/环 | hippo1/folder_guard.py＋说明书 §27 |
 | 场景资产 | 文学尺组、九站流程轴 | `场景资产/` |
 | 文档群 | 手册/路由/许可/权责/变更 | 包根六个 .md |
@@ -124,15 +35,14 @@ beta 后缀；正式发布（1.x 承诺号）由维护者口令决定。
 ## 三分钟上手（零安装、零第三方依赖）
 
 ```bash
-python setup.py                              # 一键自检：注册＋核心命令真跑＋演示仓
-python -m hippo1.cli consult "启动链条必须确定性单向加载" --store 演示/demo_整.json   # 五档路由全程
-python -m hippo1.cli route --registry 06_通用尺/注册表_定稿.json --text "这把尺量的是什么"    # 哪些尺认领这句话
-python -m hippo1.cli registry --registry 06_通用尺/注册表_定稿.json                # 看全部 18 把冻结尺
+python hippo.py selftest                     # 184 项回归，验证这台机器能跑
+python hippo.py ask "启动链条必须确定性单向加载"   # 一句话看路由+落位全程
+python hippo.py route --text "这把尺量的是什么"    # 哪些已登记的尺认领这句话
+python hippo.py registry                     # 看全部 18 把冻结尺
 ```
 
-没有 PYTHONPATH、没有前置知识——`setup.py` 一键自检，
-命令全走 `python -m hippo1.cli <子命令>`（25 个，`--help` 即菜单），
-默认数据（`06_通用尺/注册表_定稿.json`）就在包里。
+没有 PYTHONPATH、没有配置文件、没有前置知识——`hippo.py` 是唯一要认识的入口，
+默认数据（`registry\注册表_定稿.json`）就在包里。
 
 ## 向量引擎与向量库（自动配置，不用下载任何东西）
 
@@ -242,7 +152,7 @@ router = VectorLibRouter(); router.attach("我的库", "个人向量库.json")  
 ### 什么时候该调用海马体：五档路由（`consult`，线位全部实测校准）
 
 ```bash
-python -m hippo1.cli consult "你的问题或新记忆" --store 整理仓.json [--judge]
+python hippo.py consult "你的问题或新记忆" --store 整理仓.json [--judge]
 ```
 
 | 档 | 触发条件（实测分布） | 动作 | 成本 |
@@ -283,11 +193,11 @@ python -m hippo1.cli consult "你的问题或新记忆" --store 整理仓.json [
    合出凝练候选）；
 3. **声明界定**（`when`：什么问题归这个流程管——AI 读 when 选路）。
 
-现成样例：`样本/绕话压力测试_合成样例.json`（合成多轮对话样本，配套 lit_probe 三步可跑，见场景资产/文学/README）。
+现成样例：`04_样本\playbook_字面到语义凝练.json`（长记忆→可检索的一句话）。
 
 ```python
 from hippo1 import load_playbook, describe, run as playbook_run
-pb = load_playbook("我的剧本.json")   # 剧本格式见说明书 §6
+pb = load_playbook("04_样本/playbook_字面到语义凝练.json")
 print(describe(pb))                      # 人话说明书（界定＋尺子＋合作）
 res = playbook_run(pb, ["你的长记忆原文"])  # 产物＝候选，writable=False
 ```
@@ -312,13 +222,12 @@ res = playbook_run(pb, ["你的长记忆原文"])  # 产物＝候选，writable=
 
 ```
 dsh-hippo1/
-  setup.py            ← 一键自检与注册（首跑就它）
-hippo1/cli.py       ← 命令组入口（python -m hippo1.cli，25 子命令）
+  hippo.py            ← 唯一入口（ask/selftest/help＋22 子命令）
   hippo1/             ← 完整内核（二十四层：读数→上架→造房子→注册表→活动层→睡眠重放→仓宪法存储→审计→活视图→分档路由）
   registry/注册表_定稿.json  ← 默认数据：18 把冻结通用尺
-  样本/               ← 模板 T1/T2/T4、机检器（tpl_check/link_check/folder_guard_test）
+  tests/              ← 184 项回归（hippo.py selftest 驱动）
   examples/           ← 可直接跑的样例（playbook＋语料＋样例注册表）
-  样本/               ← 模板 T1/T2/T4、机检器与合成样例
+  04_样本/            ← 高维方法样本与完整 playbook
   尺子体系权责说明.md  ← **AI/开发者动尺子前必读**（三层尺三种权＋授权口令）
 ```
 
