@@ -12,6 +12,7 @@
   `python setup.py`、`python 样本/folder_guard_test.py` 与 `python 样本/formal_check.py`；
   改动涉及全链路时跑 `python 脚本层/全量实测/run_full_cycle.py --sessions <会话目录> --out <包外输出目录>`。
   （旧稿写的 `hippo.py selftest` 属上一代完整开发包 `../dsh-hippo1`，本包无 `hippo.py`、无 `tests/`。）
+- **版本号不随手升**：严格按 [`版本号纪律.md`](版本号纪律.md) 执行——MAJOR 只用于破坏性/不兼容变更，MINOR 只用于成体系的计划内新用户能力组，PATCH 用于修复/适配/打包/文档/小补充；纯内部整理不升版本。版本号只在正式切版时升一次、先经主人/维护者确认，已发布的 tag/Release 不得移动或覆盖；补打包、补文案、补词条、修 bug 一律不得升 MINOR。
 
 ## 给 AI 贡献者的三条硬规矩
 

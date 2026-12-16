@@ -18,7 +18,7 @@ PY = sys.executable
 MIN = (3, 10)
 # 版本单一真源（12-13 改进②，S14 牌驱动）：其余各处（README 标题/
 # meta.json/CHANGELOG 首条）由自检阶段对账本常量，不许手写漂移
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 REG_CLI = "06_通用尺/注册表_定稿.json"
 
@@ -142,6 +142,26 @@ def main():
         ok("词级文学尺库自检：9 把尺冻结指纹/accept 复测通过 · 全词读回一致")
     else:
         good = fail(f"词级文学尺库自检未过：{(r_lw.stderr or r_lw.stdout or '')[-160:]}")
+    # DSH Host bundle 清单（仓库根即可被 dsh plugin add / 插件管理器识别）
+    try:
+        pj = json.loads((HERE / "package.json").read_text("utf-8"))
+        patch_rel = (pj.get("dsh", {}).get("bundle", {}) or {}).get("patch", "")
+        bundle_ok = (
+            pj.get("name") == "dsh-jiajia-hippo1"
+            and pj.get("version") == VERSION
+            and isinstance(patch_rel, str) and bool(patch_rel)
+            and (HERE / patch_rel).is_file()
+            and (HERE / "lib" / "index.js").is_file()
+            and (HERE / "icon.svg").is_file()
+            and (HERE / "locale" / "zh.json").is_file()
+            and (HERE / "locale" / "en.json").is_file()
+        )
+        if bundle_ok:
+            ok(f"DSH bundle：{pj['name']}@{pj['version']} · dsh.bundle.patch={patch_rel} · 图标/双语 locale 齐")
+        else:
+            good = fail("DSH bundle 清单不完整（package.json/cordis.patch.yml/lib/index.js/locale/icon.svg/版本）")
+    except Exception as e:  # noqa: BLE001
+        good = fail(f"DSH bundle 清单读取失败：{type(e).__name__}: {e}")
 
     # ④ 最小闭环冒烟（真跑，不声明）
     print("\n[4/6] 最小闭环冒烟（入仓→闸→检索）")

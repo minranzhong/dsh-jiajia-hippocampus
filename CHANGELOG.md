@@ -25,6 +25,14 @@
 - **脱敏**：成绩附册只留数字与口径，不含本机个人路径、用户名、会话正文片段；参照脚本无写死机器路径（会话目录/输出目录由参数给）；原始账本留本机不随包分发。
 - **未动（明确挂账待哥哥拍板）**：route 跨宇宙崩溃修法、`audit/view/sleep` 默认注册表查找补包内候选、场景前缀表补 PNT/TTS/SPC、regrade 是否补 ruler_anchor 机检——均属核心代码改动，本批只写进「已知边界」不改。
 
+## v1.0.1（2026-12-17 · PATCH：DSH 插件包适配与社区市场收录准备）
+- **版本更正（按《版本号纪律》）**：DSH 插件包适配只是向后兼容的打包/兼容补充，不是新核心能力组 → 只应升 **PATCH**：v1.0.0 → **v1.0.1**。早先误升的 v1.1.0 版本号、tag 与 GitHub Release 已撤回，由 v1.0.1 取代；教训已固化进 [`版本号纪律.md`](版本号纪律.md)。
+- **版本**：v1.0.0 → **v1.0.1**（PATCH，向后兼容；v1.0.0 已在 GitHub 公开发布；本版新增 DSH Host bundle 形态；README/总说明书/附册标题、SKILL、`setup.VERSION`、`meta.json`、`hippo1.__version__` 六处同步，`package.json` 版本同为 1.0.1）。
+- **仓库根目录成为可安装的 DSH Host bundle**：新增 `package.json`（`dsh.bundle.patch=./cordis.patch.yml`，`engines.dsh >=0.3.0-rc.2 <0.4.0-0`，`exports` 含 `.`/`./locale/*.json`/`./icon`，`files` 使用文件类型 glob 只打包运行所需 Python/JSON/MD/JS，不含 `__pycache__`）、`cordis.patch.yml`（insert `tool-hippo1`，name `dsh-jiajia-hippo1`）、`lib/index.js`、`locale/en.json`、`locale/zh.json`、原创 `icon.svg`。
+- **可移植 Host 插件**：引擎根默认取已安装 npm 包根目录（`PACKAGE_ROOT`，随包自带 `hippo1/`、`06_通用尺/`、`场景资产/`）；Python 自动探测 `python`/`python3`/`py -3` 与 Windows 常见 Python 安装目录，可用 `HIPPO_PYTHON`/`DSH_HIPPO_PYTHON` 或插件配置 `python` 指定；`root`、`outDir` 均可配置（默认系统临时目录下 `hippo1-output/`）；27 个子命令（含 `litwords`）原样透传；**无任何本机硬编码路径**。
+- **实测**：`node --check lib/index.js` 通过；用模拟 DSH context 加载 `apply`，`litwords --word 月光` 返回九维读数、`litwords --self-check` 通过、`consult --help` 返回 `exit=0`、未知命令正确拒绝；`npm pack` 产出 `dsh-jiajia-hippo1-1.0.1.tgz`（83 个文件、压缩约 256KB、无 `__pycache__`），解包后直接加载 `lib/index.js` 再跑上述三个调用同样成功；`setup.py` 新增 DSH bundle 清单检查（name/version/patch/入口/图标/双语 locale）。
+- **社区收录准备**：已把仓库 topic 设为 `dsh-plugin` 等 11 个并填写简介；GitHub Release v1.0.1 上传预构建 tarball `dsh-jiajia-hippo1-1.0.1.tgz`；`awesome-dsh-plugin` 的 `category: memory` 收录条目与说明已备好（PR #23780 已提交；仓库创建未满 1 天时 gate 年龄门槛需满 24h 后自动重跑；本仓库未发 npm，用 GitHub Release v1.0.1 tarball 字段）。
+
 ## v1.0.0（2026-12-16 · 首个正式版暨首次开源发布）
 - **版本定号**：首次对外正式发布定为 **v1.0.0**。此前内部试验号 v1.28.0-beta / v1.28.0 / v1.29.0 均未对外发布、全部作废，不再作为公开版本；README 标题、总说明书标题、逻辑树/神经逻辑层附册标题、SKILL、`setup.VERSION`、`meta.json`、`hippo1/__init__.py __version__` 统一为 **1.0.0**（`02_内核` 同步），`setup.py` 版本六处对账通过。配套 DSH 接口 `dsh-jiajia-hippo1` 同样定为首发 **1.0.0**。
 - **开源许可统一为 MIT**：根目录 `LICENSE`（MIT License，Copyright (c) 2026 泯然众）随源包；`meta.json` 的 `license` 由旧稿“私有（佳佳与主人专用）”改为 `MIT`；`LICENSES.md` 顶部明示项目自身为 MIT、该文件只是可选第三方引擎许可台账（核心零第三方模型依赖，不捆绑第三方模型）。
