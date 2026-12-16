@@ -1,4 +1,4 @@
-r"""consult.py —— 第二十四层·调用分档路由（12-10 定档：接上三引擎、
+r"""consult.py —— 第二十四层·调用分档路由（哥哥 12-10 令：接上三引擎、
 设计好档位，区分什么时候调用海马体）
 
 档位线全部来自 calibrate_gears.py 实测分布（12-10），不发明新数：
@@ -41,8 +41,8 @@ def consult(query: str, vs: VectorStore,
             # 存量 vec 与当前引擎不同宇宙（ngram128 vs sem28——千问
             # 双仓问题实锤案）：现算不硬配，维度诚实
             nv = vs.enc.encode(t)
-        cn = cosine(qn, nv)
-        cs = cosine(qs, sem.encode(t))
+        cn = float(cosine(qn, nv))
+        cs = float(cosine(qs, sem.encode(t)))
         scored.append((t, cn, cs, it))
     if not scored:
         return {"gear": 4, "verdict": "仓空，不召", "top": [],
@@ -54,8 +54,10 @@ def consult(query: str, vs: VectorStore,
     best_s = max(s[2] for s in scored)
     best = scored[0]
 
+    # 吸附引擎名如实标注（换磁铁＝换吸附向量宇宙；坐标层 sem 列仍独立）
+    _ename = getattr(vs.enc, "name", "ngram")
     if best_n >= LINE_LITERAL:
-        gear, verdict = 1, f"字面命中（ngram {best_n:.3f}≥{LINE_LITERAL}）"
+        gear, verdict = 1, f"字面命中（{_ename} {best_n:.3f}≥{LINE_LITERAL}）"
     elif best_s >= LINE_SEM:
         gear, verdict = 2, f"语义命中（sem {best_s:.3f}≥{LINE_SEM}）"
     elif max(best_n, best_s) >= LINE_NOISE:

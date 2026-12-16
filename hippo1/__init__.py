@@ -30,7 +30,7 @@
 """
 from __future__ import annotations
 
-__version__ = "1.22.0"   # 12-10 夜：仓宪法＋audit/view/sleep/consult 四件入核
+__version__ = "1.0.0"   # 2026-12-16 转正式版（原 beta→正式；原注释：12-10 夜仓宪法＋audit/view/sleep/consult 四件入核）
 
 from .activity import (COVARY_R, ORTHOGONAL_R, infer, preplay, propose,  # noqa: F401
                        relate, smelt)

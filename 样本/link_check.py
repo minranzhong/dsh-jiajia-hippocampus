@@ -1,12 +1,15 @@
-"""链接体检：README/CONTRIBUTING/说明书 内所有相对链接与
-书名号引用是否指向实存文件。死链逐条点名，不静默。"""
+"""链接体检：README/CONTRIBUTING/总说明书/说明书文件夹内所有相对链接与
+反引号路径引用是否指向实存文件。死链逐条点名，不静默。"""
 import re
 import sys
 from pathlib import Path
 
 repo = Path(__file__).resolve().parent.parent   # 本件住 样本\，仓根＝上一级
 dead = 0
-for rel in ["README.md", "CONTRIBUTING.md", "说明书.md", "附属引擎说明书.md"]:
+docs = ["README.md", "CONTRIBUTING.md", "说明书.md", "说明书/附属引擎说明书.md"]
+if (repo / "说明书" / "README.md").is_file():
+    docs.append("说明书/README.md")
+for rel in docs:
     f = repo / rel
     if not f.is_file():
         print(f"✗ 文档本体缺失: {rel}")
@@ -21,7 +24,8 @@ for rel in ["README.md", "CONTRIBUTING.md", "说明书.md", "附属引擎说明�
         tg2 = tg.replace("\\", "/").strip("`")
         if tg2.startswith(("http", "www.")):
             continue
-        cand = [repo / tg2, repo / "场景资产" / "文学" / tg2,
+        cand = [repo / tg2, repo / "说明书" / tg2,
+                repo / "场景资产" / "文学" / tg2,
                 repo / "设计文档" / tg2, repo / "演示" / tg2,
                 repo / "样本" / tg2, repo / "hippo1" / tg2]
         if not any(p.is_file() for p in cand):

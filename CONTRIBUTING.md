@@ -9,7 +9,9 @@
 - **冻结区不顺手改**：`06_通用尺/` 是坐标层定盘星，改动＝换坐标系，
   需要完整重标定，普通贡献请勿触碰；
 - **改动必带验证**：动了 `hippo1/` 内核，至少跑
-  `python hippo.py selftest` 与 `python 样本/folder_guard_test.py`。
+  `python setup.py`、`python 样本/folder_guard_test.py` 与 `python 样本/formal_check.py`；
+  改动涉及全链路时跑 `python 脚本层/全量实测/run_full_cycle.py --sessions <会话目录> --out <包外输出目录>`。
+  （旧稿写的 `hippo.py selftest` 属上一代完整开发包 `../dsh-hippo1`，本包无 `hippo.py`、无 `tests/`。）
 
 ## 给 AI 贡献者的三条硬规矩
 
@@ -32,10 +34,10 @@ README.md（速览＋层地图）
 ## 报告问题
 
 Issue 里请附：`python setup.py` 输出末行、复现命令、
-`hippo.py selftest` 结果。坐标读数类问题请附原始向量。
+`python 样本/formal_check.py` 结果。坐标读数类问题请附原始向量。
 
 ## 许可
 
-MIT（见 LICENSE）。第三方模型/组件许可台账见 LICENSES.md——
+MIT（见 LICENSES.md）。第三方模型/组件许可台账见 LICENSES.md——
 随包代码零第三方硬依赖；可选磁铁引擎（ONNX 模型文件）各自
 遵循其上游许可，商用前请核对 LICENSES.md 边界评估表。

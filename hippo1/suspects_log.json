@@ -1,1 +1,5 @@
-{"schema": "hippo1-suspects-v1", "suspects": [], "decided": []}
+{
+ "schema": "hippo1-suspects-v1",
+ "suspects": [],
+ "decided": []
+}

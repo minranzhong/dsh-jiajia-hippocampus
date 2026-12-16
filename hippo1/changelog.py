@@ -9,7 +9,7 @@ r"""changelog.py —— 第十六层·变更台账（文件版本演变轨迹）
 
   op：create 出生 / update 修改 / rebuild 重建（脚本产物）/
       freeze 冻结（定稿字节锁）/ backfill 追记（历史回填，fp 不可得）
-  actor：主人 / 佳佳 / script:<名字>（机器改的必须署机器名——
+  actor：哥哥 / 佳佳 / script:<名字>（机器改的必须署机器名——
       发言者≠通道，改文件同理：写者≠调用的人）
   thread：接概念层的任务线程字段——"这次改动属于哪件事"可查。
 

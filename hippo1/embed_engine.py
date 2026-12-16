@@ -288,7 +288,7 @@ class OnnxEmbedEncoder:
                     vec[d] += out[ti][d]
         vec = [v / max(1, tot) for v in vec]
         nrm = sum(v * v for v in vec) ** 0.5 or 1.0
-        return [v / nrm for v in vec]
+        return [float(v / nrm) for v in vec]   # 2026-12-15 修：ONNX 输出 float32，必须归 Python float，否则 consult --json 序列化 TypeError
 
     @property
     def coverage(self) -> float:

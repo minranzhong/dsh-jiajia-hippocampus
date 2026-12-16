@@ -1,4 +1,4 @@
-# CONSULTING_REPORT — 「dsh佳佳海马体插件」从脚本体系聚合为插件
+# CONSULTING_REPORT — 「佳佳的海马体插件」从脚本体系聚合为插件
 
 - 上下文 ID：jiajia-hippo-pluginize-2026-12-11
 - 面具：职业开发者（Senior Architect Mask）
@@ -47,6 +47,6 @@ python gap_audit.py        # 期望：判定表全 ✓
 ## 七、技术债务评估
 
 1. `工作区/` 与 `.hippo` 是运行产物，正式分发前应打包排除（.gitignore 级）——中优先级；
-2. 意图表中 ingest/sleep 等命令名以开发主仓 cli.py 为准，若内核命令名调整需重跑 `make_route_table.py`（附录自动同步，正文意图表需人工核）——低优先级；
+2. 意图表中 ingest/sleep 等命令名以母体 cli.py 为准，若内核命令名调整需重跑 `make_route_table.py`（附录自动同步，正文意图表需人工核）——低优先级；
 3. 绘画/语音/空间场景资产未建（户口已在权责说明预留前缀）——待主人令；
 4. 场景 boost/准入仍是文档纪律（人肉接线），自动接线待主人开口——已记录。

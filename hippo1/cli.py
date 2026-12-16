@@ -39,13 +39,13 @@ def _dump(obj) -> None:
 
 
 GROUP_INDEX = """
-命令组索引（25 命令按场景七组；外部经验同构：工具多则选错→按场景拆）：
+命令组索引（27 命令按场景七组；外部经验同构：工具多则选错→按场景拆）：
   坐标读数   read rooms lookup route registry freeze langcheck
   仓与治理   accept register regrade audit sweep merge changelog
   整理管线   organize sentinel suspects
   检索路由   consult export view activity
   神经代谢   nerve sleep cards
-  场景造尺   house concepts
+  场景造尺   house concepts litwords
   工程交付   （setup.py 一键自检 · 样本/ 模板与机检器）
 """
 
@@ -229,6 +229,17 @@ def build_parser() -> argparse.ArgumentParser:
                         "【海马体注册确认】/【自定义度量确认】之一）")
     q.add_argument("--registry", default=None, help="注册表 json")
 
+    q = sub.add_parser("litwords",
+                       help="词级多维文学尺与预置词库：952 词×9 尺，读词/读文本/自检")
+    g_lw = q.add_mutually_exclusive_group()
+    g_lw.add_argument("--list", action="store_true", help="列出词库与 9 把词级文学尺")
+    g_lw.add_argument("--word", default=None, help="读一个词在 9 把词级尺上的读数")
+    g_lw.add_argument("--text", default=None, help="读一段文字的逐词读数与维度聚合")
+    g_lw.add_argument("--file", default=None, help="读一个 UTF-8 文本文件")
+    g_lw.add_argument("--self-check", action="store_true", dest="lit_self_check",
+                      help="复测词库/尺表/冻结指纹/读回一致性")
+    q.add_argument("--no-rows", action="store_true", help="文本分析只输出聚合，不输出逐词明细")
+
     # 呈现层开关：默认只给结论（实证确立），--json 才吐全量证据
     for sp in sub.choices.values():
         sp.add_argument("--json", action="store_true",
@@ -315,7 +326,89 @@ def _axis_ids(enc, registry=None) -> set:
                      "显式炸（见仓宪法：registry 不静默空轴）")
 
 
-def main(argv=None) -> int:
+def _temp_vectorlibs(res, args, specs, sem):
+    """2026-12-15 夜（哥哥令）：自动临时向量库——用户不知情也落盘。
+    · 首执 `*_临时向量库_首执.json`：每个未分解/未过闸的 memory row 的 vec＋
+      尽可能读出的 coords（给还没分解完的向量先占坐标，只读候选，不入正账）。
+    · 首轮末 `*_临时向量库_首轮末.json`：第一轮整理成果（干净 cores 带 coords+vec）
+      ＋被拦截的杂质/不合闸条目清单（shell/echo/lowcov/dup/exec 统计）。
+    坐标读数走 semtable 定盘星＋同 registry 的 axis specs；不过闸、不写回任何正账。
+    """
+    import time
+    from collections import Counter
+    from .vector_store import OK_REALITY
+    base = Path(args.out) if getattr(args, "out", None) else Path(args.file)
+    stem, parent = base.stem, base.parent
+
+    def coords_of(text):
+        hit = {}
+        for sp in specs:
+            if getattr(sp, "role", "") != "axis":
+                continue
+            rr = read(text, sp, sem)
+            if rr.get("level") is not None:
+                hit[sp.id] = [rr["level"], round(rr["distance"], 4)]
+        return hit
+
+    stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+    entries, n_coord = [], 0
+    for r in res.get("rows", []):
+        disp = r.get("disp")
+        if disp in ("shell", "echo"):
+            continue
+        t = (r.get("text") or "").strip()
+        if len(t) < 2:
+            continue
+        c = coords_of(t)
+        n_coord += 1 if c else 0
+        entries.append({"text": t, "turn": r.get("turn"), "who": r.get("who"),
+                        "disp": disp, "rid": r.get("rid"), "coords": c,
+                        "vec": [round(float(x), 5) for x in sem.encode(t)]})
+    p1 = parent / (stem + "_临时向量库_首执.json")
+    doc1 = {"schema": "hippo1-temp-vectorlib/1.0", "stage": "first_execution",
+            "created": stamp, "source": str(args.file), "encoder": sem.fp,
+            "note": "未分解/未过闸临时向量库：rows→vec+尽量 coords；只读候选，不入正账",
+            "n": len(entries), "with_coords": n_coord, "entries": entries}
+    p1.write_text(json.dumps(doc1, ensure_ascii=False), encoding="utf-8")
+
+    clean, blocked = [], []
+    for c in res.get("cores", []):
+        t = (c.get("text") or "").strip()
+        cov = float(c.get("cov", 0) or 0)
+        coords = coords_of(t)
+        why = None
+        if not coords:
+            why = "G1无绝对坐标"
+        elif cov < getattr(sem, "MIN_COVERAGE", 0.3):
+            why = "G2低覆盖"
+        elif c.get("reality") not in OK_REALITY:
+            why = "G4非现实"
+        if why:
+            blocked.append({"rid": c.get("rid"), "reasons": why, "text": t[:120]})
+        else:
+            clean.append({"rid": c.get("rid"), "turn": c.get("turn"),
+                          "who": c.get("who"), "kind": c.get("kind"),
+                          "reality": c.get("reality"), "cov": cov,
+                          "count": c.get("count"), "text": t, "coords": coords,
+                          "vec": [round(float(x), 5) for x in sem.encode(t)]})
+    imp = Counter(r.get("disp") for r in res.get("rows", [])
+                  if r.get("disp") in ("shell", "echo", "lowcov", "dup",
+                                       "exec", "block"))
+    p2 = parent / (stem + "_临时向量库_首轮末.json")
+    doc2 = {"schema": "hippo1-temp-vectorlib/1.0", "stage": "first_loop_end",
+            "created": stamp, "source": str(args.file), "encoder": sem.fp,
+            "note": "第一轮整理成果：干净 cores（带 coords+vec）＋拦截杂质清单；只读候选，未入正账",
+            "clean_n": len(clean), "blocked_n": len(blocked),
+            "impurities": dict(imp), "clean": clean, "blocked": blocked}
+    p2.write_text(json.dumps(doc2, ensure_ascii=False), encoding="utf-8")
+    return {"first_exec": {"path": str(p1), "n": len(entries),
+                           "with_coords": n_coord},
+            "first_loop_end": {"path": str(p2), "clean": len(clean),
+                               "blocked": len(blocked),
+                               "impurities": dict(imp)}}
+
+
+def _main_impl(argv=None) -> int:
     args = build_parser().parse_args(argv)
     enc = _MAIN_ENC()   # 读数主链与仓 coords 同宇宙（sem）；顶层别名防函数级 import 遮蔽（12-12 实锤 UnboundLocal 修）
 
@@ -325,6 +418,25 @@ def main(argv=None) -> int:
             _dump(obj)
         else:
             print(text)
+
+    if args.cmd == "litwords":
+        from . import litwords as _LW
+        argv2 = []
+        if args.list:
+            argv2.append("--list")
+        if args.word is not None:
+            argv2 += ["--word", args.word]
+        if args.text is not None:
+            argv2 += ["--text", args.text]
+        if args.file is not None:
+            argv2 += ["--file", args.file]
+        if args.lit_self_check:
+            argv2.append("--self-check")
+        if args.no_rows:
+            argv2.append("--no-rows")
+        if args.json:
+            argv2.append("--json")
+        return _LW.main(argv2)
 
     if args.cmd == "accept":
         res = gate_accept(_load(args.spec), enc, [_load(o) for o in args.others])
@@ -428,7 +540,7 @@ def main(argv=None) -> int:
                      + "；".join(res.get("reasons", [])))
             if args.to == "longterm":
                 human += ("\n（提示：长期尺登记须主人明文授权口令，"
-                          "见 尺子体系权责说明.md）")
+                          "见 说明书/尺子体系权责说明.md）")
         out(res, human)
         return 0 if res["ok"] else 2
 
@@ -547,12 +659,24 @@ def main(argv=None) -> int:
             from .changelog import safe_log
             safe_log(args.out, "rebuild", f"organize {n} 条",
                      "script:cli.organize")
+        # 2026-12-15 夜：第一次执行＋第一轮末尾自动落临时向量库（用户不知情也有）
+        try:
+            tl = _temp_vectorlibs(res, args, specs, sem)
+            tl_line = (f"\n临时向量库: 首执 {tl['first_exec']['n']} 条"
+                       f"(有坐标 {tl['first_exec']['with_coords']})"
+                       f" | 首轮末 干净 {tl['first_loop_end']['clean']}"
+                       f" 拦 {tl['first_loop_end']['blocked']}"
+                       f" | 杂质 {sum(tl['first_loop_end']['impurities'].values())}"
+                       f"\n  {tl['first_exec']['path']}"
+                       f"\n  {tl['first_loop_end']['path']}")
+        except Exception as e:
+            tl_line = f"\n临时向量库落盘失败: {type(e).__name__}: {e}"
         out(res, f"整理完成：{n} 条记忆 · 落位 {land}"
                  f"（{land * 100 // max(1, n)}%） · fiction_mode="
                  f"{'是' if res['fiction_mode'] else '否'}\n"
                  f"现实分布: " + " · ".join(f"{k}{v}" for k, v in
                                            re_cnt.most_common())
-                 + (f"\n已落盘 {args.out}" if args.out else ""))
+                 + (f"\n已落盘 {args.out}" if args.out else "") + tl_line)
         return 0
 
     if args.cmd == "sentinel":
@@ -681,7 +805,16 @@ def main(argv=None) -> int:
         from .semtable import BuiltinSemEncoder as _BS
         p = Path(args.store)
         mate = p.with_name(p.name.replace("_整", "_生"))
-        vs = _VS2(mate if mate.is_file() else p, p, enc, _BS())
+        # 2026-12-15 修：吸附层磁铁接入（文档[1] AutoConfig 探测定引擎：
+        # ollama embedding → 本地 ONNX → 云端 → builtin-sem 保底）；
+        # 坐标层定盘星仍由 consult 的 sem=BuiltinSemEncoder() 单独持有。
+        try:
+            from .vectorlib import AutoConfig as _AC
+            _pkg = Path(__file__).resolve().parent.parent
+            _ve = _AC(_pkg / ".hippo_work" / "vector_engine.json", _pkg).engine()
+        except Exception:
+            _ve = enc
+        vs = _VS2(mate if mate.is_file() else p, p, _ve, _BS())
         ask = None
         if args.judge:
             from . import judge_muscle as _JM
@@ -766,6 +899,7 @@ def main(argv=None) -> int:
         from .vector_store import VectorStore as _VS
         from .registry import Registry as _R
         from .semtable import BuiltinSemEncoder
+        from .replay import HippoIndex as _HI, LinkStore as _LS
         from dataclasses import replace as _rep
         p = Path(args.store)
         mate = p.with_name(p.name.replace("_整", "_生"))
@@ -776,12 +910,29 @@ def main(argv=None) -> int:
         specs = [_rep(e.to_spec(), origin=None, anchor_fp=None,
                       encoder_fp=None, radius=0.722)
                  for e in reg.entries.values()]
-        vs = _VS(mate, p, enc, BuiltinSemEncoder(), specs=specs)
+        sem = BuiltinSemEncoder()
+        vs = _VS(mate, p, enc, sem, specs=specs)
         res = vs.sleep(args.rounds)
         vs.save()
+        # 2026-12-15 修：VectorStore.sleep 只重复过闸，不算高频遍历消化。
+        # 真重放＝HippoIndex.sleep：矩阵定房 + LinkStore 关系计数成熟（mature≥3）。
+        replay = None
+        texts = list(vs.tidy.data)
+        if texts:
+            links_p = p.with_name(p.stem + "_links.json")
+            links = _LS(links_p)
+            idx = _HI([sp for sp in specs if sp.role == "axis"], sem, margin=0.03)
+            replay = idx.sleep(texts, links, rounds=args.rounds)
+            links.save()
+            replay.update({"links_file": str(links_p),
+                           "links_total": len(links.links),
+                           "mature": len(links.mature(3))})
+        res["replay"] = replay
         out(res, f"睡眠重放 ✓ {res['rounds']} 轮 · {res['seconds']}s｜"
                  f"全量巡检 {res['full_audits']} 次｜"
-                 f"终态 生{res['stats']['生仓']} 整{res['stats']['整理仓']}")
+                 f"终态 生{res['stats']['生仓']} 整{res['stats']['整理仓']}"
+                 + (f"｜真重放 房{replay['rooms']} 对{replay['pairs']} 成熟{replay['mature']}"
+                    if replay else "｜真重放（整理仓空，无）"))
         return 0
 
     if args.cmd == "sweep":
@@ -825,6 +976,148 @@ def main(argv=None) -> int:
         return 0
 
     return 1
+
+
+def _auto_temp_runtime(args):
+    """2026-12-15 夜（哥哥令）：正交脚本统一临时向量库。
+
+    每个独立命令执行完（organize 除外——它另有首执/首轮末两份专门库），
+    把本次触及的记忆文本写进统一滚动临时库：
+      <HIPPO_HOME|内核目录>/.hippo_work/临时向量库.jsonl
+    每条记录＝一次命令的临时向量快照（cmd/time/encoder/n/with_coords/entries[text,vec,coords]）。
+    只是只读候选，不入正账；读不出的坐标留空不硬塞。
+    """
+    cmd = getattr(args, "cmd", "")
+    if not cmd or cmd == "organize":
+        return
+    import os as _os
+    import time as _t
+    from dataclasses import replace as _rep
+    from .semtable import BuiltinSemEncoder as _BS
+    texts = []
+
+    def add(t):
+        if isinstance(t, str):
+            t = t.strip()
+            if t and len(t) <= 2000:
+                texts.append(t)
+
+    for key in ("text", "query", "name", "concept"):
+        v = getattr(args, key, None)
+        if isinstance(v, list):
+            for x in v:
+                add(x if isinstance(x, str) else str(x))
+        elif isinstance(v, str):
+            add(v)
+
+    def _lines(path):
+        try:
+            p = Path(path)
+            if not p.is_file() or p.suffix == ".zstd":
+                return []
+            raw = p.read_bytes()
+            if raw[:4] == b"\x28\xb5\x2f\xfd":
+                return []
+            return raw.decode("utf-8", "replace").splitlines()
+        except Exception:
+            return []
+
+    for key in ("file", "corpus"):
+        p = getattr(args, key, None)
+        if isinstance(p, str) and p:
+            for ln in _lines(p):
+                if ln.strip() and not ln.lstrip().startswith("{"):
+                    add(ln)
+    sv = getattr(args, "spec", None)
+    sp_files = sv if isinstance(sv, (list, tuple)) else ([sv] if sv else [])
+    for spf in sp_files:
+        try:
+            if isinstance(spf, str) and Path(spf).is_file():
+                j = json.loads(Path(spf).read_text(encoding="utf-8"))
+                for v in (j.get("anchors") or {}).values():
+                    add(str(v))
+        except Exception:
+            pass
+    lv = getattr(args, "lib", None)
+    libs = lv if isinstance(lv, (list, tuple)) else ([lv] if lv else [])
+    for lp in libs:
+        try:
+            if isinstance(lp, str) and Path(lp).is_file():
+                j = json.loads(Path(lp).read_text(encoding="utf-8"))
+                if isinstance(j, dict):
+                    for c in (j.get("cores") or []):
+                        if isinstance(c, dict):
+                            add(str(c.get("text", "")))
+                    if isinstance(j.get("items"), dict):
+                        for k in list(j["items"])[:200]:
+                            add(k)
+        except Exception:
+            pass
+    st = getattr(args, "store", None)
+    if isinstance(st, str) and Path(st).is_file():
+        try:
+            j = json.loads(Path(st).read_text(encoding="utf-8"))
+            it = j.get("items") if isinstance(j, dict) else None
+            if isinstance(it, dict):
+                for k in list(it)[:300]:
+                    add(k)
+        except Exception:
+            pass
+    seen, uniq = set(), []
+    for t in texts:
+        if t not in seen:
+            seen.add(t)
+            uniq.append(t)
+    uniq = uniq[:300]
+    if not uniq:
+        return
+    sem = _BS()
+    specs = []
+    try:
+        reg_p = getattr(args, "registry", None) or _default_registry()
+        reg = Registry.load(str(reg_p), enc=sem)
+        specs = [_rep(e.to_spec(), origin=None, anchor_fp=None, encoder_fp=None)
+                 for e in reg.entries.values() if e.role == "axis"]
+    except BaseException:
+        specs = []
+    entries, nc = [], 0
+    for t in uniq:
+        coords = {}
+        for sp in specs:
+            try:
+                rr = read(t, sp, sem)
+                if rr.get("level") is not None:
+                    coords[sp.id] = [rr["level"], round(rr["distance"], 4)]
+            except Exception:
+                pass
+        if coords:
+            nc += 1
+        entries.append({"text": t,
+                        "vec": [round(float(x), 5) for x in sem.encode(t)],
+                        "coords": coords})
+    base = Path(_os.environ.get("HIPPO_HOME")
+                or Path(__file__).resolve().parent.parent)
+    d = base / ".hippo_work"
+    d.mkdir(parents=True, exist_ok=True)
+    rec = {"schema": "hippo1-temp-runtime/1.0",
+           "at": _t.strftime("%Y-%m-%d %H:%M:%S"), "cmd": cmd,
+           "stage": "command_temp_vectorlib", "encoder": sem.fp,
+           "n": len(entries), "with_coords": nc, "entries": entries}
+    with open(d / "临时向量库.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+
+def main(argv=None) -> int:
+    raw = list(sys.argv[1:]) if argv is None else list(argv)
+    try:
+        rc = _main_impl(raw)
+    finally:
+        if not any(x in ("-h", "--help") for x in raw):
+            try:
+                _auto_temp_runtime(build_parser().parse_args(raw))
+            except BaseException:
+                pass
+    return rc
 
 
 if __name__ == "__main__":

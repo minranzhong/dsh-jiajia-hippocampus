@@ -1,5 +1,101 @@
 
-## v1.28.0-beta（2026-12-12·双层引擎与神经信号层）
+## 说明对齐真实入口＋全量实测成绩（2026-12-15 夜·修说明）
+- **起因**：全新零记忆默认原始模型子代理两轮闭卷＋反事实考验，逻辑理解到位（主干/双层引擎/五档边界/G5 数字指纹豁免等全对），
+  但照着旧文档“复制即跑”大面积失败；可读懂性综合 6.5/10（概念≈8，工程上手≈5）。当天按哥哥令只修说明与入口提示，不动算法/坐标层/路由行为。
+- **入口对齐**：README/总说明书/路由表/SKILL/CONTRIBUTING 把 `hippo.py selftest/ask/serve`、`ingest/status/attach`、
+  `--raw/--tidy`、`register --auth` 等上一代 `dsh-hippo1` 的过期示例，改为本包真实入口
+  `python -m hippo1.cli <26 子命令>`＋`python setup.py`；`audit/view/sleep` 示例一律显式 `--registry 06_通用尺/注册表_定稿.json`（默认查找漏包内路径的坑写入「已知边界」）。
+- **口径统一**：README/总说明书「换编码器＝换坐标系」旧口径改为 v1.28 双层引擎铁律（动锚句/定盘星＝重冻；换吸附磁铁不重冻）；
+  五档 consult 灰带改按 `consult.py` 真实分支（未达 gear1/gear2 且 `max(n,s)≥0.30` 即进判定；肌肉答“是”记 gear3 命中，不是纯候选；牌层才是纯候选）；
+  路由表 accept 由“六问”改“A1–A7 七问”；命令数统一按 argparse＝**26**（含 cards）；回归项数只归同级 `../dsh-hippo1`。
+- **版本对齐**：总说明书标题 `v1.22.0`→`v1.28.0-beta`；`hippo1/__init__.py` `__version__`→`1.28.0-beta`（`02_内核` 同步）；
+  `setup.py` 版本对账从 README/meta/CHANGELOG 三处扩到六处（＋总说明书、`hippo1.__version__`、setup.VERSION）。
+- **setup 修正**：30 秒上手 INTENTS 全部换成真实可跑命令；[1/5]…[4/5] 进度号修正为 [1/6]…；子命令空跑补 `cards`＝26 个并传 `cwd=HERE`（外部 cwd 不再 ModuleNotFoundError）；控制台强制 UTF-8 输出（防 GBK 打印 ✓ 崩）。
+- **逻辑树补注**：澄清“两条主干写路径”与 organize S6 写的是自产库不是 VectorStore 整仓；注明“L11 源码扫描闸”＝纪律＋`formal_check.py` AST 静态机检（非运行时拦截）；回归套件归同级 `../dsh-hippo1`。
+- **随包自带样本**：复制 `尺_负荷/尺_情绪/尺_速度/语料.txt` 到 `样本/尺系样本/`，使 read/rooms/lookup/activity/house/accept 示例脱离开发树也能跑。
+- **新增全功能参照脚本**：`脚本层/全量实测/run_full_cycle.py`（参数化：`--sessions/--out/--rounds/--limit/--seed/--cards-layer/--consult-query`；
+  流程：A 快照→B organize 全量→C merge（API 全量避 Windows 命令行长度上限＋CLI 2 库验通路）→D 建 VectorStore 过闸→E sleep N 轮→F 33 步功能检查→G 抽样看向量；
+  只写 --out（拒绝包内目录）、注册表只读、原会话只读；`--rounds 3 --limit 2` 冒烟实测 18.8s 全链跑完（33 步 27 exit0＋6 闸声，抽样 bad=0）。
+  **全量复跑**（同 150 档快照、`--rounds 1000`）：墙钟 223.8s；organize 137.4s/0 失败/rows45556/cores2452；merge 1696；建仓喂1640升902拦651（640/4/7）；
+  sleep 1000 轮内层 28.712s、外层 31.51s、巡检333、终态生651整902、真重放房129对11937成熟11937；33 步 27 exit0＋同 6 步非零；抽样30/902 bad=0、重算不一致=0——核心计数逐项与首次实测一致。
+- **新增实测成绩附册**：`说明书/全功能实测成绩_2026-12-15.md`（说明书/README.md 阅读顺序与 README 文档索引已登记）。
+  口径：**“1000 遍”＝ `sleep --rounds 1000` 的睡眠重放轮次，不是 26 命令/33 步各跑 1000 遍**。全流程墙钟 **6 分 25 秒**；1000 轮核心 **28.728s**（CLI 外层 31.61s）；
+  150 份会话 39.0MB→organize 0 失败/rows 45556/cores 2452→merge 1696 条→建仓喂 1640 升 902 拦 651→1000 轮收敛 生651/整902、真重放 房129/对11937/成熟11937；
+  33 步 27 exit0＋6 步闸声/已知挂账（route 跨宇宙仍失败、audit C3×6、accept 样本尺拒、langcheck 违例、sweep 台账红灯、nerve 未登记）；抽样 30/902 bad=0/重算不一致=0，导出 vec128/vec_sem28 nonfinite=0。
+- **脱敏**：成绩附册只留数字与口径，不含本机个人路径、用户名、会话正文片段；参照脚本无写死机器路径（会话目录/输出目录由参数给）；原始账本留本机不随包分发。
+- **未动（明确挂账待哥哥拍板）**：route 跨宇宙崩溃修法、`audit/view/sleep` 默认注册表查找补包内候选、场景前缀表补 PNT/TTS/SPC、regrade 是否补 ruler_anchor 机检——均属核心代码改动，本批只写进「已知边界」不改。
+
+## v1.0.0（2026-12-16 · 首个正式版暨首次开源发布）
+- **版本定号**：首次对外正式发布定为 **v1.0.0**。此前内部试验号 v1.28.0-beta / v1.28.0 / v1.29.0 均未对外发布、全部作废，不再作为公开版本；README 标题、总说明书标题、逻辑树/神经逻辑层附册标题、SKILL、`setup.VERSION`、`meta.json`、`hippo1/__init__.py __version__` 统一为 **1.0.0**（`02_内核` 同步），`setup.py` 版本六处对账通过。配套 DSH 接口 `dsh-jiajia-hippo1` 同样定为首发 **1.0.0**。
+- **开源许可统一为 MIT**：根目录 `LICENSE`（MIT License，Copyright (c) 2026 泯然众）随源包；`meta.json` 的 `license` 由旧稿“私有（佳佳与主人专用）”改为 `MIT`；`LICENSES.md` 顶部明示项目自身为 MIT、该文件只是可选第三方引擎许可台账（核心零第三方模型依赖，不捆绑第三方模型）。
+- **词级多维文学尺与预置词库（首发核心新能力）**：随包 `场景资产/文学/词级/` 预置 **`词级文学库.json`（952 个中文文学词的多维标注：6 梯度维＋3 类别维）** 与 **`词级文学尺表.json`（9 把已冻结的词级文学专用尺 `LIT-W-01..09`）**：具身感官度、情绪效价、情绪强度、语体雅俗、抽象层级、动势力度、意象域、感官通道、话语功能。每把尺 `gate.accept` 复测 7/7 通过；`--self-check` 全词逐维读回自身档位自洽。`_build_word_assets.py` 为词库来源＋重建脚本；`README.md` 含使用说明/边界/扩充方法。
+- **接入内核与当前 DSH 运行时**：词级读词器内核化为 `hippo1/litwords.py`；`hippo1.cli` 新增第 **27** 个子命令 `litwords`（`--list/--word/--text/--file/--self-check/--json`）；`02_内核/hippo1/` 同步 `cli.py`＋`litwords.py`；`dsh-jiajia-hippo1` 的 `COMMANDS` 加入 `litwords`、工具说明与 systemPrompt 加逐词文学提示。`场景资产/文学/词级/lit_word_rulers.py` 成为薄壳入口（同实现）。词库指纹对 CRLF/LF 归一化，跨平台 checkout（git eol=lf）后冻结指纹一致。
+- **同步与集成**：`setup.py` 场景资产自检新增词级检查（952 词、9 尺、运行 `--self-check`）并跑 27 子命令；`场景资产/文学/README.md`、主 `README.md`、`SKILL.md`、`说明书/路由表.md` 均已登记入口。`--self-check` 实测：952 词·9 尺 accept ✓、全词读回自洽；演示句“月光落在旧怀表上，父亲沉默了很久。”→ 11/11 词已收录（100%）；`--word 月光` 输出九维读数。
+- **首发基线**（此前 2026-12-15~16 内部整理，未单独发布）：双层引擎与神经信号层；说明对齐真实入口、全功能实测成绩附册与 `run_full_cycle.py` 参照脚本；随包脚本层/样本尺系/结构酶；`dsh-jiajia-hippo1` 用户向插件页文案与 README；GitHub 风格 README 重写；开源发布按流程导出完整 Git 库（清理本机个人路径；历史提交在导出件中重写脱敏；附 bundle 与 zip）。
+- **边界**：词级尺为 `scene=文学 / role=domain / grade=temporary` 独立宇宙预置尺，不是通用尺；原有 18 根冻结通用轴、10 把句子级文学通用尺、243 词 `lit_lexicon.json` 未动、不混算。标注为文学描述性初标（非学术定论），多义词取常用文学义项；词库可扩充，改后重跑 builder 更新指纹；未收录词如实报未知不硬猜。
+
+## GitHub 风格 README 重写（2026-12-16）
+- **README.md 重写为对外首页**：开头用"聊过就忘/笔记找不到/相似被当成同一件事/角色扮演被当成真事"四类场景说人话，讲清它解决什么问题、适合谁、三分钟上手、典型场景与实测读数；26 子命令与原理压到可折叠的「给开发者和 AI 读者」；技术细节与已知边界保留并链接到 `说明书/`。
+- 保留原版全部技术信息入口（总说明书/逻辑树/路由表/实测成绩/贡献/许可），未删功能说明；所有相对链接经 link_check 0 死链。
+- **配套 DSH 插件（dsh-jiajia-hippo1 dev.4）文案重写**：`locale/zh.json` 标题改「佳佳的海马体 (hippo1)」、描述缩为 55 字说人话价值；`locale/en.json` 与 `package.json` description 同步；插件 README 改为"它能帮你解决什么/怎么用/使用说明书节选/常见问题/配置/数据与权限/核心原理（想深入再读）"；`lib/index.js` 工具说明与会话 systemPrompt 同步去术语（26 子命令口径，先查再答、带出处、找不到如实说）。版本 1.0.0-dev.3→dev.4；接口行为未改。
+- **Git 仓**：目标 Git 仓同步新 README 并重新 `git add -A`；当时仍停在正式 commit 前（新内容只在暂存区，HEAD 仍指旧提交）。
+
+## 文档结构归拢（2026-12-15 夜·哥哥令）
+- **根级只留 `说明书.md` 为唯一总说明书**；其余说明书全部移入 `说明书/` 文件夹：
+  逻辑树说明书、神经逻辑层脚本说明书、附属引擎说明书、功能总览、壳酶脚本说明书、
+  功能蛋白质设计说明书、尺子体系权责说明、登记表、路由表（并加 `说明书/README.md` 阅读顺序索引）。
+- 总说明书末尾新增 **§32「说明书文件夹（必读要求·放最后）」**：读完总说明书后必须仔细读 `说明书/` 文件夹；
+  明列阅读顺序与权重/优先级（冻结通用尺与代码实测最高 → 总说明书总纲 → 说明书/ 附册按序；附册不得越级）。
+- README/SKILL/链接体检同步新路径；`样本/link_check.py` 已跟到 `说明书/附属引擎说明书.md` 并加 `说明书` 候选目录；
+  `hippo1\cli.py`、`registry.py` 的提示文字改为 `说明书/尺子体系权责说明.md`（内核＋主包副本同 hash）。
+- README 文档索引表重写为根级总说明书＋说明书/ 全部附册；
+  `说明书.md` §32 的阅读顺序：逻辑树→神经逻辑层→附属引擎→功能总览→壳酶/功能蛋白质→尺子体系/登记表/路由表。
+
+## 修复补丁（2026-12-15·实测暴露问题第一批）
+- **organize 不截断**：rows 段文 `p[:180]`→全量；cores `joined[:300]`→全量（修后整篇档案小说 core 531 字符，不再被砍到 300）。
+- **CLI sleep 接真重放**：`VectorStore.sleep`（只重过闸）之后追加 `HippoIndex.sleep`＋`LinkStore`，落盘 `<仓>_links.json`，`--json` 增 `replay` 字段（texts/rooms/pairs/mature/links_file…）；1000 轮实测 18 原子：房15/对3/成熟3。
+- **CLI consult 接磁铁**：`AutoConfig` 探测定吸附引擎（本机 `qwen3-embedding:0.6b`，1024d）作 `VectorStore.enc`；坐标层 `BuiltinSemEncoder` 定盘星不动；verdict 的引擎名如实标注；灰带仍需判定肌（本机缺位→gear5 交人）。
+- 同步副本：本包 `hippo1\{organize.py,cli.py,consult.py}` ≡ `02_内核\hippo1\`。旧快照 `dsh-hippo1`（704 行 cli）未同步。
+- 未动坐标层：词/字级绝对坐标覆盖的根因与证据见实测报告 §3.8（动词表/锚粒度＝动坐标层，须哥哥拍板）。
+- 新增工作草稿：`设计文档\07_逻辑功能说明_草稿_2026-12-15.md`（记录坐标尺子成长体系 accept→register→freeze→regrade、LEX1 新尺实做、磁铁双层、真重放接入与待测缺口；最终版待全部测试后整理）。
+- **临时向量库自动落盘（2026-12-15 夜）**：`cli.py organize` 在用户不额外请求的情况下，同目录自动写
+  `<out>_临时向量库_首执.json`（未分解/未过闸 rows 的 vec＋尽可能读出的 coords）与
+  `<out>_临时向量库_首轮末.json`（首轮干净 cores 带 coords+vec＋拦截杂质与 blocked 清单）；
+  实测整篇档案：首执 13 条(6 条有坐标)、首轮末 干净 2 拦 0；仅只读候选，不入正账。
+- **临时向量库接全正交脚本（2026-12-15 夜·`cli.py` main 统一钩子 `_auto_temp_runtime`）**：
+  除 organize（另有上述两份专门库）外，每个独立命令执行完都会把本次触及的记忆文本写入统一滚动临时库
+  `<HIPPO_HOME|内核>/.hippo_work/临时向量库.jsonl`（`hippo1-temp-runtime/1.0`：cmd/at/encoder/n/with_coords/
+  entries[text, vec 28d, coords]）。抽取来源：text/query/name/concept、file/corpus 行、spec 锚句、
+  lib 的 cores/items、store 的 items；无文本命令不写。实测 route→1 条(0 坐标)、consult→7 条(6 坐标)。
+- **ONNX 回退序列化修复**：Ollama 断线时 AutoConfig 落到 ONNX bge-small-zh，`OnnxEmbedEncoder.encode`
+  原返回 numpy float32 → `consult --json` json.dumps TypeError；已转 Python float（embed_engine.py）
+  并在 consult.py 把 cn/cs 强转 float。复测 Ollama 离线时 consult 正常出 gear5（bge-small-zh top1 正确 0.586）。
+- **结构酶可运行脚本（2026-12-15 夜）**：新增 `hippo1/structure_enzyme.py`（内核+本包同步）——
+  把 shell_scan 的 0/1/2/3 正交依赖级（0自声明/1毫无联系/2半依赖/3完全依赖）做成 `classify_shell`、
+  `analyze_document`、`shell_chains` 与 CLI `python -m hippo1.structure_enzyme --text/--file`；
+  壳链压栈（内向外如 1-1、2-2）、family_key、chains_heavy（≥4 或含2-2-2）。
+  实测 7 行样例 level_dist {0:1,1:2,2:2,3:2}、深链 1-1-1；独立脚本未接 organize 主链。
+  说明写入《壳酶脚本说明书.md》§1.1–§1.3。
+- **文档补进（2026-12-15 夜·哥哥令）**：《说明书.md》末尾追加 §31「库 · 功能蛋白质 · 结构酶」摘要；
+  《功能总览.md》增 `structure_enzyme.py` 条目（职能：给库用，0/1/2/3 判壳+壳链，让库合法标准）；
+  新增《功能蛋白质设计说明书.md》（为什么要有库/为什么叫功能蛋白质/为什么库必须与尺配套标准化/
+  为什么结构酶用粗暴正交1/2/3+壳链压栈/为什么主用途是库/其他蛋白质设计通则/边界现状）。
+- **补齐神经逻辑层脚本（2026-12-15 夜·发布件核对）**：此前发布件只有内核件（nerve_signals/judge_muscle/
+  card_layer/cli cards），脚本层缺失。现将 `12_整理实测\蒸馏管线` 的脱敏版放入
+  `脚本层/神经逻辑层/`：`nerve_wiring.py`、`nerve_forge.py`、`distill_loop.py`、`distill_check.py`、
+  `pool_two_state.py`（+ 两级 README）。数据根改 `HIPPO_SCRIPT_DATA`（缺省 `工作区/`）；绝对路径、
+  个人仓名/方向池默认表、主人口语均已脱敏；`des_check.py` 🟢 167 件全扫六类红线零命中；
+  5 脚本 py_compile 全过。未随包：`nerve_audit_mcp_mem.py`/`nerve_mcp_runner_mem.py`（外依 mcp/httpx2/
+  vault_tokens+个人端点）、cards_* 一次性个人数据脚本；详见 `发布件核对_2026-12-15` 报告。
+  《神经逻辑层脚本说明书.md》表与实际路径/脱敏说明同步。
+
+## 文档补记（2026-12-15·核心原理强调）
+- 哥哥令：在插件说明里再强调一次——**冻结的通用尺坐标系才是海马体核心算法与机制根基**；
+  绝对坐标让每个坐标有自己的独立意义与位置、终结相似度过头的混乱；其他算法与引擎都是磁头（磁铁）。
+  已加注于《说明书》总纲、SKILL、README、DSH 接口层（dsh-jiajia-hippo1 dev.3）的
+  README／locale 描述／工具描述／会话 systemPrompt 通告。仅文档强调，未动内核与坐标层。
+
+## 历史内测记录（v1.28.0-beta，2026-12-12，未对外发布）
 - **双层引擎铁律**（入《尺子体系权责说明》）：坐标层＝builtin-sem
   定盘星，freeze 只锁坐标层；吸附层＝附属引擎链——动锚句＝重冻，
   换磁铁不重冻。仓头字段 coord_engine（钉死）/vec_engine（随环境
@@ -37,6 +133,19 @@
   两态池——孤儿经验＝现有方向的排斥反应，排斥处即矿脉；新方向
   出生只配当猜想（蓝图区只走影子吸附），**身份由验证给，
   不由生成给**。
+- **逻辑树说明书（文档件，12-14 增）**：补"运行顺序"视角——
+  主干十站数据流（编码→坐标→壳酶→生仓→出口闸→整仓→睡眠→
+  活动→五档路由→导出）＋神经信号控制流（fire 传导/代谢环/
+  方向繁殖/技能库应用环）＋分层归属表＋三道链路验收题。
+  缘起（哥哥 12-14）：正交不代表逻辑清晰——只看功能总览=看太全
+  抓不住线，只看单层=看不全；两种都是逻辑不通，病根相同。
+  README"先看这里"与文档群行已联动更新；配套铁律见
+  《开发者记忆与经验》可运行性律（PNT 原子 A:2a76ecccf474）。
+- **阅读要求入说明书总纲（12-14 哥哥令）**：使用本插件必须看完所有
+  代码与所有说明书——设计环环相扣，少看任何一件，功能与使用能力
+  都会下降。实证附注：同日全功能实测因未读《附属引擎说明书》导致
+  磁铁缺装、牌层召回空转；补读后同链一次闭合（详见
+  12_整理实测\全功能实测_2026-12-14\README 第四节）。
 
 ## v1.23.0（2026-12-11）场景分区与文学通用层
 - 主人明令：文学尺体系（10 把）与文学库（lit_lexicon 243 词）升格**通用尺（文学）**，独立场景与记忆 18 轴互不隶属，授权原文留痕文学尺表 auth。

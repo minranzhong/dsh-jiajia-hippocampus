@@ -26,9 +26,9 @@
   所以注册闸 R4 是硬的：**两把尺若相似过头，必须存在一根通用轴能把它们分开**，
   分不开就**拒绝登记**（宁可不注册，也不许留下一对无法区分的尺）。
 
-字段命名对齐开发主仓注册表 `尺子_自定义长期.json`（schema `custom-long-ruler-registry/1.0`）：
+字段命名对齐母体注册表 `尺子_自定义长期.json`（schema `custom-long-ruler-registry/1.0`）：
 `id / name / anchors / version / created_at / frozen_at / archived / history`，
-开发主仓的 `direction` 在这里叫 `concept`（尺子概念的登记名），开发主仓的 `meta_B` 对应 `gate`。
+母体的 `direction` 在这里叫 `concept`（尺子概念的登记名），母体的 `meta_B` 对应 `gate`。
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ class RegistryEntry:
     """一把尺在注册表里的登记项（登记的是**名字与概念**，尺身随附以便调用）。"""
     id: str
     name: str
-    concept: str = ""                     # 开发主仓叫 direction：这把尺量的是什么概念
+    concept: str = ""                     # 母体叫 direction：这把尺量的是什么概念
     role: str = "domain"                  # axis | domain | derived
     owner: str = "common"                 # common（登记进通用房子）| personal（自己玩自己的）
     frame: str = ROOT_FRAME
@@ -64,7 +64,7 @@ class RegistryEntry:
     coord_id: dict = field(default_factory=dict)      # 冻结身份：encoder/anchor/origin/radius
     ruler_coord: dict = field(default_factory=dict)   # 这把尺在通用轴上的意义坐标
     distinguishable_by: List[str] = field(default_factory=list)  # 靠哪根轴与相似尺分开
-    gate: dict = field(default_factory=dict)          # 七问回执（开发主仓的 meta_B）
+    gate: dict = field(default_factory=dict)          # 七问回执（母体的 meta_B）
     version: int = 1
     created_at: str = ""
     frozen_at: Optional[str] = None
@@ -110,7 +110,7 @@ class Registry:
                 sep.append(ax.id)
         return sep
 
-    # ------------------------------------------------------------ 身份定级（主人 12-11）
+    # ------------------------------------------------------------ 身份定级（哥哥 12-11）
     # 主人授权口令（权责说明第三节；Agent 不得自行注册长期尺——
     # 无主人明文确认，regrade 直接驳回。插件识别这三道，原文留痕备查）
     AUTH_PHRASES = ("【尺子登记授权】", "【海马体注册确认】",
@@ -147,7 +147,7 @@ class Registry:
         reasons = []
         if not any(p in auth for p in self.AUTH_PHRASES):
             reasons.append("缺主人授权口令：长期尺登记必须由主人明文确认"
-                           "（三道口令任一，见 尺子体系权责说明.md）——"
+                           "（三道口令任一，见 说明书/尺子体系权责说明.md）——"
                            "Agent 无权自行注册")
         if not str(designed_by).strip():
             reasons.append("缺设计签名：长期尺必须是大模型认真设计"

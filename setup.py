@@ -7,6 +7,7 @@ r"""setup.py —— 佳佳的海马体插件：一键注册入口
 退出码 0＝可用；非 0＝逐条点名缺什么。
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -17,20 +18,36 @@ PY = sys.executable
 MIN = (3, 10)
 # 版本单一真源（12-13 改进②，S14 牌驱动）：其余各处（README 标题/
 # meta.json/CHANGELOG 首条）由自检阶段对账本常量，不许手写漂移
-VERSION = "1.28.0-beta"
+VERSION = "1.0.0"
 
+REG_CLI = "06_通用尺/注册表_定稿.json"
+
+# 30 秒上手：每条都对齐本版 argparse（2026-12-15 修说明时逐条核对）。
+# 本包真实入口是 `python setup.py` 与 `python -m hippo1.cli <子命令>`；
+# 旧稿里的 hippo.py / serve / ingest / status / register --auth 不属于本包。
 INTENTS = [
-    ("把文本整理成记忆核（含坐标初判）", "python -m hippo1.cli organize <文件> --apply <生仓> <整仓>"),
-    ("问记忆里的事（五档自动路由）", "python -m hippo1.cli consult \"你的问题\" --store <整仓>"),
-    ("看库现状与红灯名单", "python -m hippo1.cli view --raw <生仓> --tidy <整仓>"),
-    ("按关键词查原文出处与坐标", "python -m hippo1.cli lookup <关键词> --raw <生仓>"),
-    ("造一把自己的尺并验收", "python -m hippo1.cli accept --spec 尺.json"),
-    ("把尺登记进户口簿（需主人口令）", "python -m hippo1.cli register --spec 尺.json --auth \"【自定义度量确认】…\""),
-    ("文学分析：暗层探测（伏笔/言行/留白）", "python 场景资产/文学/lit_probe.py <文本> [角色名...]"),
+    ("把会话档案整理成记忆库（六段，含坐标初判）",
+     f"python -m hippo1.cli organize --file <session.jsonl.zstd> --registry {REG_CLI} --out <库.json>"),
+    ("问记忆里的事（五档自动路由）",
+     "python -m hippo1.cli consult \"你的问题\" --store <整仓.json> [--judge]"),
+    ("看库现状与违宪名单（数字带可点名单）",
+     f"python -m hippo1.cli view --store <整仓.json> --registry {REG_CLI}"),
+    ("仓宪法体检（C1–C4，退出码 0/1）",
+     f"python -m hippo1.cli audit --store <整仓.json> --registry {REG_CLI}"),
+    ("单尺读一句落位", "python -m hippo1.cli read --spec 样本/尺系样本/尺_负荷.json --text \"夜班整理要省算力\""),
+    ("按房间号反查语料里谁住里面",
+     "python -m hippo1.cli lookup --spec <尺.json> --level 3 --corpus <语料.txt>"),
+    ("验一把尺（A1–A7 七问算法闸）", "python -m hippo1.cli accept --spec <尺.json> --others <对照尺.json>"),
+    ("登记一把尺进注册表（R1–R5）",
+     "python -m hippo1.cli register --spec <尺.json> --registry <注册表.json>"),
+    ("改尺身份（临时→长期需设计签名＋标准向量＋主人口令）",
+     "python -m hippo1.cli regrade --name <尺名> --to longterm --designed-by <模型@日期> --std-vector <参照.json> --auth \"【自定义度量确认】…\" --registry <注册表.json>"),
+    ("文学分析：暗层探测（伏笔/言行/留白）", "python 场景资产/文学/lit_probe.py 样本/演示文本.txt 小林 她 他"),
     ("文学分析：画像与尺读数", "见 场景资产/文学/README.md（三步可跑）"),
     ("写新脚本要过纪律机检", "python 样本/tpl_check.py <脚本.py>"),
-    ("导出三引擎完整向量库（交别的AI）", "python -m hippo1.cli export"),
-    ("起服务给其他工具连", "python -m hippo1.cli serve --port 37717"),
+    ("导出三引擎完整向量库（交别的AI）", "python -m hippo1.cli export --store <整仓.json> --out <导出.json>"),
+    ("全量实测参照（会话→整理→并条→建仓→N轮睡眠→全功能检查）",
+     "python 脚本层/全量实测/run_full_cycle.py --sessions <会话目录> --out <输出目录>"),
 ]
 
 
@@ -44,6 +61,15 @@ def fail(msg):
 
 
 def main():
+    # Windows 控制台默认 GBK 时，打印 ✓/中文进度不能崩（2026-12-15 实测暴露）
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+    # 子进程（make_demo / gen_folder_readme / link_check）同样要用 UTF-8，否则 GBK 控制台打印 ✓ 会崩
+    os.environ.setdefault("PYTHONUTF8", "1")
+    os.environ.setdefault("PYTHONIOENCODING", "utf-8")
     args = sys.argv[1:]
     demo = "--demo" in args
     work = HERE / "工作区"
@@ -54,7 +80,7 @@ def main():
     good = True
 
     # ① 环境自检
-    print("\n[1/5] 环境自检")
+    print("\n[1/6] 环境自检")
     v = sys.version_info
     good &= (v[:2] >= MIN) or fail(f"Python {v[0]}.{v[1]} < 3.10")
     if v[:2] >= MIN:
@@ -70,7 +96,7 @@ def main():
         good = fail(f"工作区不可写：{e}")
 
     # ② 内核完整性（不靠读文档，直接 import 验）
-    print("\n[2/5] 内核自检（真 import，不查清单）")
+    print("\n[2/6] 内核自检（真 import，不查清单）")
     sys.path.insert(0, str(HERE))
     try:
         from hippo1 import BuiltinSemEncoder, NGramEncoder, Registry  # noqa
@@ -85,7 +111,7 @@ def main():
         good = fail(f"内核导入失败：{type(e).__name__}: {e}")
 
     # ③ 场景资产在位
-    print("\n[3/5] 场景资产")
+    print("\n[3/6] 场景资产")
     for rel, need in (("场景资产/文学/文学尺表.json", 10),
                       ("场景资产/文学/lit_lexicon.json", 100),
                       ("场景资产/编程/disciplines.template.json", 10)):
@@ -98,9 +124,27 @@ def main():
         good &= (n >= need) or fail(f"{rel} 数量 {n} < {need}")
         if n >= need:
             ok(f"{rel}：{n} 项")
+    # 词级多维文学尺＋预置词库（12-16 新增：开箱即用，不让用户从零写库）
+    try:
+        wl = json.loads((HERE / "场景资产/文学/词级/词级文学库.json").read_text("utf-8"))
+        rt = json.loads((HERE / "场景资产/文学/词级/词级文学尺表.json").read_text("utf-8"))
+        nw, nr = len(wl.get("words", {})), len(rt.get("rulers", []))
+        if nw >= 800 and nr == 9:
+            ok(f"词级文学库：{nw} 词 · {nr} 把词级文学专用尺（LIT-W-01..09）")
+        else:
+            good = fail(f"词级文学资产不完整：{nw} 词 / {nr} 尺（期望 ≥800 / 9）")
+    except Exception as e:  # noqa: BLE001
+        good = fail(f"词级文学资产读取失败：{type(e).__name__}: {e}")
+    r_lw = subprocess.run([PY, str(HERE / "场景资产/文学/词级/lit_word_rulers.py"), "--self-check"],
+                          cwd=str(HERE), capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", timeout=120)
+    if r_lw.returncode == 0:
+        ok("词级文学尺库自检：9 把尺冻结指纹/accept 复测通过 · 全词读回一致")
+    else:
+        good = fail(f"词级文学尺库自检未过：{(r_lw.stderr or r_lw.stdout or '')[-160:]}")
 
     # ④ 最小闭环冒烟（真跑，不声明）
-    print("\n[4/5] 最小闭环冒烟（入仓→闸→检索）")
+    print("\n[4/6] 最小闭环冒烟（入仓→闸→检索）")
     try:
         from hippo1 import BuiltinSemEncoder as B, NGramEncoder as N
         from hippo1.spec import RulerSpec as RS
@@ -128,16 +172,16 @@ def main():
 
     # ⑤ 全子命令空跑＋核心命令真跑（12-12 实锤教训：--help 全绿
     #   ≠ main 体能跑——UnboundLocal 遮蔽病只有真跑才暴露）
-    print("\n[5/6] 25 子命令空跑＋核心真跑")
+    print("\n[5/6] 27 子命令空跑＋核心真跑")
     bad = []
     for c in ["accept", "read", "rooms", "lookup", "house", "register",
               "registry", "route", "activity", "freeze", "langcheck",
               "organize", "sentinel", "concepts", "changelog", "merge",
               "suspects", "sweep", "audit", "view", "sleep", "consult",
-              "export", "regrade", "nerve"]:
+              "export", "regrade", "nerve", "cards", "litwords"]:
         r = subprocess.run([PY, "-m", "hippo1.cli", c, "--help"],
                            capture_output=True, text=True, timeout=60,
-                           encoding="utf-8", errors="replace")
+                           encoding="utf-8", errors="replace", cwd=str(HERE))
         if r.returncode != 0:
             bad.append(c)
     # 真跑三件（不碰 --help 的 main 体路径）：nerve 列表 / consult 空仓 /
@@ -155,7 +199,7 @@ def main():
     if bad:
         good = fail(f"空跑/真跑崩了: {bad}")
     else:
-        ok("25 子命令空跑＋3 核心真跑全通")
+        ok("27 子命令空跑＋3 核心真跑全通")
 
     # ⑥ 演示仓＋仪表盘（打开包就看见，不靠使用者想起来）
     print("\n[6/6] 演示仓与仪表盘")
@@ -189,7 +233,7 @@ def main():
         good = fail(f"文档死链体检未过：{(tail[-1] if tail else '')}"
                     f"｜{(r3.stdout or '')[-120:]}")
 
-    # 版本串四处一致性自检（改进②：VERSION 单一真源对账三处文档）
+    # 版本串一致性自检：VERSION 单一真源对账 README / 总说明书 / meta / CHANGELOG / 内核 __version__
     import re as _re
     vref = "v" + VERSION          # 文档侧统一带 v 前缀，对账先归一
     seen = {"setup.VERSION": vref}
@@ -201,9 +245,17 @@ def main():
     cd = (HERE / "CHANGELOG.md").read_text("utf-8", errors="ignore")
     m = _re.search(r"## (v[\d.]+-?\w*)", cd)
     seen["CHANGELOG 首条"] = m.group(1) if m else "?"
+    sd = (HERE / "说明书.md").read_text("utf-8", errors="ignore")
+    m = _re.search(r"（(v[\d.]+-?\w*)）", sd)
+    seen["说明书 标题"] = m.group(1) if m else "?"
+    try:
+        import hippo1 as _h1
+        seen["hippo1.__version__"] = "v" + str(_h1.__version__)
+    except Exception:
+        seen["hippo1.__version__"] = "?"
     bad_v = {k: v for k, v in seen.items() if v != vref}
     if not bad_v:
-        ok(f"版本串四处一致：{vref}")
+        ok(f"版本串六处一致：{vref}")
     else:
         good = fail(f"版本串漂移：{bad_v}（真源 setup.VERSION={vref}）")
 

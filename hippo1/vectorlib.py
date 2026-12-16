@@ -224,7 +224,7 @@ class VectorLibRouter:
         self.registry = registry           # 给了注册表就校验尺在册
 
     def attach(self, name: str, source, ruler: str = "") -> dict:
-        """外库接入（主人 12-11 定）：**必须带配套尺**——任何标准向量库
+        """外库接入（哥哥 12-11 定）：**必须带配套尺**——任何标准向量库
         进海马体入册都要有配套尺子登记过，无尺不入库（库是房间，尺是门牌，
         没有门牌的房间进不了体系）。"""
         if not str(ruler).strip():
