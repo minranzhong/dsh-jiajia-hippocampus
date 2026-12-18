@@ -25,7 +25,10 @@
 - **脱敏**：成绩附册只留数字与口径，不含本机个人路径、用户名、会话正文片段；参照脚本无写死机器路径（会话目录/输出目录由参数给）；原始账本留本机不随包分发。
 - **未动（明确挂账待哥哥拍板）**：route 跨宇宙崩溃修法、`audit/view/sleep` 默认注册表查找补包内候选、场景前缀表补 PNT/TTS/SPC、regrade 是否补 ruler_anchor 机检——均属核心代码改动，本批只写进「已知边界」不改。
 
-## 未发布（文档修订 · 2026-12-18）
+## v1.0.2（2026-12-18 · PATCH：修复 npm 发布包打包清单，含新人上手文档修订）
+- **版本判据**：修复 v1.0.1 发布 tarball 的打包缺陷（README/文档引用的 37 个链接目标里 29 个不在包内，`setup.py`、`make_demo.py`、`gen_folder_readme.py`、`meta.json`、`说明书/`、`样本/`、`演示/` 等未随包），属发布打包修复 → 按《版本号纪律》只升 **PATCH**：v1.0.1 → **v1.0.2**；README/总说明书/附册标题、SKILL、`setup.VERSION`、`meta.json`、`hippo1.__version__` 六处同步，`package.json` 版本同为 1.0.2。
+- **打包清单修复**：`package.json` 的 `files` 补入 `setup.py`、`make_demo.py`、`gen_folder_readme.py`、`meta.json`、`CONTRIBUTING.md`、`版本号纪律.md`、`说明书.md`、`说明书/**/*.md`、`设计文档/**/*.md`、`演示/**/*.html|json|png|md`、`样本/**/*.py|txt|json|md`、`脚本层/**/*.py|md`。说明：`package.json` 本身一直在 tarball 中（npm 强制包含），真正缺的是上述文件。
+- **打包实测**：`npm pack` → `dsh-jiajia-hippo1-1.0.2.tgz`（142 个文件、约 533 KB、0 个 `__pycache__`/pyc）；解包到临时目录后 `python setup.py` 全绿（DSH bundle 1.0.2、952 词×9 尺、27 子命令、死链 0、版本串六处一致）、`python -m hippo1.cli litwords --word 月光` 正常、`read --spec 样本/尺系样本/尺_负荷.json --text "他背着行囊，脚步渐渐沉了下去"` 命中负荷轴第 4 档、`node` 加载 `lib/index.js` 正常；37 个文档链接目标全部随包（`说明书/../说明书.md` 为路径归一化误报，文件即 `说明书.md`）。
 - 按外部逐行评审修补"新人第一分钟"五处卡点（纯文档/资产，未动代码与版本号）：
   ① 副标题补"坐标"一句大白话注释；② 核心术语"尺"在首次使用前给出一行定义（冻结的主题分类标尺，5 档＋锚句）；③ 三分钟上手四条命令逐条标注**实测预期输出**，read 示例句换成实测能落位的体感句（原示例句"夜班整理要省算力"实测无落位，改为如实说明"无落位是诚实设计不是故障"）；④ 第一屏对齐三套名字（仓库 hippocampus＝内核 hippo1＝插件显示名佳佳的海马体）；⑤ DSH 宿主补官网/GitHub 链接；另加 Windows cmd 中文路径 `chcp 65001` 提示，第一屏新增演示仪表盘真实截图 `演示/仪表盘预览.png`（Edge 无头渲染实测）。
 
