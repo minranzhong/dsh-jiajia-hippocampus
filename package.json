@@ -1,6 +1,6 @@
 {
   "name": "dsh-jiajia-hippo1",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
   "description": "给 DeepSeek Harness 的本地长期记忆助手：把聊天记录和文档整理成可检索、可追溯、带原文出处的记忆库；附 952 词 × 9 把词级文学尺，支持回忆、合并、体检、导出与逐词文学分析。",
   "keywords": [
@@ -19,7 +19,9 @@
   ],
   "main": "lib/index.js",
   "exports": {
-    ".": { "default": "./lib/index.js" },
+    ".": {
+      "default": "./lib/index.js"
+    },
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
@@ -61,7 +63,9 @@
     "06_通用尺/**/*.md",
     "场景资产/**/*.py",
     "场景资产/**/*.json",
-    "场景资产/**/*.md"
+    "场景资产/**/*.md",
+    "深度整理/**/*.cjs",
+    "深度整理/**/*.md"
   ],
   "engines": {
     "node": ">=20",
@@ -71,7 +75,9 @@
     "@deepseek-ai/cordis": "^4.0.4 || >=4.2.0-alpha.1 <5.0.0-0"
   },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" }
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
   },
   "license": "MIT"
 }

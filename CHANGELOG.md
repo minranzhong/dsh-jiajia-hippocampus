@@ -1,3 +1,18 @@
+## v1.0.3（2026-12-22 · MINOR：新增深度整理模式）
+
+本次更新了"一点点"内容：**深度整理模式**——附加能力，不改旧 organize/consult/sleep 管线。
+
+- **语义微积分框架**（随包文档）：极限＝最小引力结构；导数＝极限下变化率；微分＝切分＋线性主部＋余项；积分＝累积还原（不定积分 F(x)+C 消假断点）；做题五步（偏导→二阶导→定上下限→不定积分→语义变换）。算法说明书区分已实现/部分实现/未实现与已知坑，不装完全形式化。
+- **三种特殊脚本尺子**：【佳佳/jiajia】尺（density_signal，全程检查器——任何阶段查可整理性）；积分结构（indefinite_integral_structure，未知目标混合库自认原理＋结构边回写仓）；微分组装（differential_assembly，切局部项带完整元数据）。
+- **新增脚本 13 个**（`深度整理/` 目录，Node.js 零依赖直跑）：pipeline.cjs 管线编排、to_standard_store.cjs 单向格式转换、gradient_discover / second_derivative / deep_organize / fix_coordinates / chain_reasoning_v2 / chain_gate / partial_recall_test / cut_signal 等。
+- **引擎路由**：基本引擎管认，联合引擎管推理；精度不满意请先用本插件附属联合引擎提升整理效果。
+- **局部微积分**：多决策/临时决策/场景决策的已有标签直接作为微积分结构贡献被识别，模型无需懂语义数学。
+- **修复**：①积分结构不回写→持久化入仓（修前 sleep 空转根因）②organize→consult 格式断层→单向转换器接通 ③浓度档位适配原子级输入 ④text-in-key 仓格式兼容。
+- **实验证明（网络公开知识，可复现）**：CRISPR/Git/丝绸之路三域打碎混合→海马体坐标自然分域（无预标签）→联合引擎涌现新推理（"rebase 不是修改历史，是创建平行历史"）→Stack Overflow/Bohrium/GitHub 多源验证通过。真整理，非复制粘贴。
+- **长期尺注册示范**（accept 七问全过）：语义微积分/设计架构/工程元认知/工程纪律/架构决策，三认可冻结，尺名即极限名。
+- **绘画推理线文档**：现实物理逻辑公理 P1-P9（光影比例定量闸）、模型参数固定推理公理 R1-R10（同题逆光 Anima vs 豆包差分实测）。
+- 版本六处同步；脱敏扫描零个人路径。
+
 
 ## 说明对齐真实入口＋全量实测成绩（2026-12-15 夜·修说明）
 - **起因**：全新零记忆默认原始模型子代理两轮闭卷＋反事实考验，逻辑理解到位（主干/双层引擎/五档边界/G5 数字指纹豁免等全对），
@@ -243,3 +258,4 @@
 - replay.py 睡眠重放层：HippoIndex 矩阵引擎（100 遍 33.5ms ≈ 8600×）／weights 偏心重放／
   LinkStore count 消化＋decay/wake（dormant≠删除）／house2 双层入住四闸／subtitle·semantic_of·carry 合作三件套
 - 独立审计修复：原子写（tmp+replace）／propose 四修／sleep weights 长度校验／MAX_ROOM 截断／空房子根因点名
+
