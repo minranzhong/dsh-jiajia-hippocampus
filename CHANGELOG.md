@@ -1,4 +1,4 @@
-## v1.0.3（2026-12-22 · MINOR：新增深度整理模式）
+## v1.1.0（2026-12-22 · MINOR：新增深度整理模式）
 
 本次更新了"一点点"内容：**深度整理模式**——附加能力，不改旧 organize/consult/sleep 管线。
 
@@ -258,4 +258,5 @@
 - replay.py 睡眠重放层：HippoIndex 矩阵引擎（100 遍 33.5ms ≈ 8600×）／weights 偏心重放／
   LinkStore count 消化＋decay/wake（dormant≠删除）／house2 双层入住四闸／subtitle·semantic_of·carry 合作三件套
 - 独立审计修复：原子写（tmp+replace）／propose 四修／sleep weights 长度校验／MAX_ROOM 截断／空房子根因点名
+
 
