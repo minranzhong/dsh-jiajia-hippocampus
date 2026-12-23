@@ -84,6 +84,10 @@ const segAt = segSims.length ? autoThreshold(segSims, 1.0) : { cut: 0 };
 
 let R = `# 时间流积分报告 · ${file.split(/[\\/]/).pop()}\n\n`;
 R += `> 原子 ${atoms.length} 条（标签前缀已剥离，纯相似度驱动）｜逐点 sim 均值 ${at.mean.toFixed(3)} σ ${at.sd.toFixed(3)}｜自适应切点 ${CUT.toFixed(3)}（mean−${isNaN(JUMP)?1:JUMP}σ）\n\n`;
+// ── 三段式记忆帧·头画面：开头完整图片记忆 ──
+R += `## 头部画面（事件起点＝发生什么事情的开头，完整保留）\n\n`;
+R += `> t0 ｜ 坐标可定位（内容本身有绝对位置；变化检测才交给 cos）\n\n`;
+R += `> ${atoms[0]}\n\n`;
 R += `## 一阶：逐点相似度曲线（相对低谷＝新事件起点）\n\n| t | sim(t-1,t) | 判定 |\n|---|---|---|\n`;
 for (let i = 1; i < atoms.length; i++) {
   const jump = sims[i - 1] < CUT;
@@ -123,6 +127,9 @@ for (const ev of events) {
   R += `- **事件（t${ev.flatMap(s => s.idxs).join(',')}，${ev.reduce((a, s) => a + s.n, 0)} 原子）**：${top}\n`;
 }
 R += `\n## 微积分读法\n\n- 逐点 sim＝导数（变化率），相对低谷＝间断点＝新事件起点（自适应 mean−kσ，不用绝对坐标）\n- 积分段＝把连续状态积成事件；段间二级积分＝事件归簇\n- 机制类比实时视觉：不逐帧全量分析，只对变化部分分配注意力——变化点、前后对照、差分内容即全部输出\n- 全程零语义标注参与——信息纯从时间状态变化中提取\n`;
+
+// ── 三段式记忆帧·尾画面：结束时完整记忆 ──
+R += `\n## 尾部画面（事件终点＝收束时的完整状态，当前有效认知）\n\n> t${atoms.length - 1} ｜ ${atoms[atoms.length - 1]}\n`;
 
 if (outFile) { fs.writeFileSync(outFile, R, 'utf8'); console.log('写入:', outFile); }
 else console.log(R);
