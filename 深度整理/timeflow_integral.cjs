@@ -93,9 +93,15 @@ R += `\n## 二阶：积分段（时间流被积出的事件单元）\n\n`;
 for (const s of segInfo) {
   R += `### 段 ${s.si + 1}（t${s.idxs.join(',') ?? s.idxs[0]}，${s.n} 原子）\n`;
   R += `- 首句：${s.first}\n`;
-  R += `- 内部位置指纹（top bigram）：\`${posSig(s.vec)}\`\n\n`;
+  if (s.si > 0) { // 动态捕捉形态：只报"相对上一段变了什么"，不报绝对坐标
+    const pv = segInfo[s.si - 1].vec, added = [];
+    for (const k in s.vec) if (!pv[k] && /^2:[一-龥]{2}$/.test(k)) added.push([k.slice(2), s.vec[k]]);
+    added.sort((a, b) => b[1] - a[1]);
+    R += `- 变化载体（相对上段新增）：${added.slice(0, 6).map(x => x[0]).join('·') || '（无显著新增＝同状态延续）'}\n`;
+  }
+  R += `\n`;
 }
-R += `## 三阶：段间结构推理（哪些段属于同一件事的连续状态）\n\n`;
+R += `## 三阶：段间动态检测（只对变化分配注意力）\n\n`;
 for (let i = 1; i < segInfo.length; i++) {
   const link = segSims[i - 1];
   R += `- 段${i}→段${i + 1}：段级 sim=${link.toFixed(3)} ${link >= segAt.cut ? '＝同主题延续（并簇）' : '**＝主题切换（独立事件）**'}\n`;
@@ -110,13 +116,13 @@ for (let i = 1; i < segInfo.length; i++) {
 events.push(e);
 R += `\n## 输出：时间流整理出的事件（这就是"信息"）\n\n`;
 for (const ev of events) {
-  const all = ev.map(s => s.text).join(' ');
-  // 提取事件名：取高频名词性 bigram（机械近似，不靠模型）
-  const vf = ev[0].vec;
-  const top = Object.keys(vf).filter(k => /[一-龥]{2}/.test(k)).sort((a, b) => vf[b] - vf[a]).slice(0, 4).join('·');
-  R += `- **事件（t${ev.flatMap(s => s.idxs).join(',')}）**：段 ${ev.map(s => s.si + 1).join('+')} ｜ 位置指纹头：${top}\n`;
+  // 事件名＝全簇合并后的高频中文 bigram（机械近似，不靠模型语义）
+  const merged = {};
+  for (const s of ev) for (const k in s.vec) if (/^2:[一-龥]{2}$/.test(k)) merged[k] = (merged[k] || 0) + s.vec[k];
+  const top = Object.keys(merged).sort((a, b) => merged[b] - merged[a]).slice(0, 5).map(k => k.slice(2)).join('·');
+  R += `- **事件（t${ev.flatMap(s => s.idxs).join(',')}，${ev.reduce((a, s) => a + s.n, 0)} 原子）**：${top}\n`;
 }
-R += `\n## 微积分读法\n\n- 逐点 sim＝导数（变化率），1-sim≥阈值＝间断点＝新事件起点\n- 积分段＝把连续状态积成事件；段间二级积分＝事件归簇\n- 全程零语义标注参与——信息纯从时间状态变化中提取\n`;
+R += `\n## 微积分读法\n\n- 逐点 sim＝导数（变化率），相对低谷＝间断点＝新事件起点（自适应 mean−kσ，不用绝对坐标）\n- 积分段＝把连续状态积成事件；段间二级积分＝事件归簇\n- 机制类比实时视觉：不逐帧全量分析，只对变化部分分配注意力——变化点、前后对照、差分内容即全部输出\n- 全程零语义标注参与——信息纯从时间状态变化中提取\n`;
 
 if (outFile) { fs.writeFileSync(outFile, R, 'utf8'); console.log('写入:', outFile); }
 else console.log(R);
