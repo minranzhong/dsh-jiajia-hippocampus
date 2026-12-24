@@ -108,7 +108,13 @@ def main():
                 ssr = sum((x-q)**2 for x, q in zip(cxs, pred)); sst = sum((x-mx)**2 for x in cxs)
                 r2 = 1-ssr/sst if sst > 0 else 0
                 if r2 > 0.7 and abs(sl)*(len(ts)-1) >= 1.0: drift = round(sl, 2)
-        p.update({'band': band, 'cellvec': [round(v, 2) for v in cellmean], 'drift': drift, 'n': n})
+        # 构型密度＝该段内"档≥2的格子占比"均值：密＝全场同动(运镜/环境)，疏＝局部物体动
+        dens = 0.0
+        cnt = 0
+        for t in range(p['a'], min(p['b']+1, len(Tc))):
+            dens += sum(1 for k in range(G*G) if Tc[t][k] >= 2)/(G*G); cnt += 1
+        dens = round(dens/cnt, 2) if cnt else 0.0
+        p.update({'band': band, 'cellvec': [round(v, 2) for v in cellmean], 'drift': drift, 'n': n, 'dens': dens})
 
     # ── ③ 同构分类 ──
     fams = []   # 每族: {kind, members}
@@ -136,9 +142,9 @@ def main():
          f"- 帧对 {N-1}｜上层档序列: {''.join(map(str, Tw))}",
          f"- 线性段 {len(pieces)} 个｜同构族 {sum(1 for f in fams if f['kind']!='新结构')} 个", "",
          "## 线性变化对象（二重积分产物）", "",
-         "| # | 区间 | 斜率 | 档位带 | centroid漂移 | 族判定 |", "|---|---|---|---|---|---|"]
+         "| # | 区间 | 斜率 | 档位带 | centroid漂移 | 构型密度 | 族判定 |", "|---|---|---|---|---|---|---|"]
     for i, p in enumerate(pieces):
-        R.append(f"| {i} | {p['a']}-{p['b']}s | {p['slope']:+d} | {p['band'][0]}-{p['band'][1]} | {p['drift']} | {assign[i]['kind']}(族{fams.index(assign[i])}) |")
+        R.append(f"| {i} | {p['a']}-{p['b']}s | {p['slope']:+d} | {p['band'][0]}-{p['band'][1]} | {p['drift']} | {p['dens']} | {assign[i]['kind']}(族{fams.index(assign[i])}) |")
     R += ["", "## 同构族（不看细节的变化类型识别）", ""]
     for fi, f in enumerate(fams):
         if len(f['members']) < 2: continue
@@ -149,6 +155,11 @@ def main():
     if drifts:
         R.append(f"\n- **平移运动信号**：段 {drifts} 的活性centroid线性漂移（R²>0.7且位移≥1格）＝有物体在画面里走位")
     txt = '\n'.join(R)
+    jout = (out or 'tier_calc.json').rsplit('.', 1)[0] + '.json'
+    json.dump({'pieces': [{k: p[k] for k in ('a','b','slope','band','drift','dens','n')} for p in pieces],
+               'fams': [{'kind': f['kind'], 'members': f['members']} for f in fams],
+               'Tw': Tw}, open(jout, 'w', encoding='utf-8'), ensure_ascii=False)
+    print('json:', jout)
     if out: open(out, 'w', encoding='utf-8').write(txt); print('写入:', out)
     print(txt[:2500])
 
