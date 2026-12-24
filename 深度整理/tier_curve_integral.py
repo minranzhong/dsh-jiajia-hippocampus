@@ -114,12 +114,16 @@ def main():
     elif chaos>0.6 and feats['高频震荡']:
         R.append("- ✗ 乱跳无段落：变化逻辑不自洽——这批图之间没有连续的'事'在发生（不同场景硬拼/生成崩坏的特征）")
     else:
-        # 主判据改为绝对水位：道数持续高位＝每对都在整幅重写＝相邻画面根本不是同一件事
+        # 主判据：绝对水位（持续整幅重写＝不是同一件事）
         hi = median_level >= 50   # ≥50道≈档4-5水位（画面大半换）
+        # 低带判定：中位本身已在安静区（≤2道）时，"极差比"分母小会虚高——
+        # 不能用比值否决平台（F/G案：全序列0.2~1道仍是标准持续态），改看绝对带宽
         if hi:
             R.append(f"- ✗ 高占用带（中位 {median_level:.0f} 道，全程≥档4水位）：每一对都是近乎整幅的重写——相邻图不是同一件事的延续。若这是'视频'，它只有两种可能：真·快切混剪（每对=转场，逐对记事件不记过程）或无关素材硬拼（应拒收）。**中段不可压缩**。")
+        elif median_level <= 2 and (max(daos)-min(daos)) <= 2*max(median_level,0.5):
+            R.append(f"- ✓ 安静平台带（中位 {median_level:.1f} 道，绝对带宽 {round(max(daos)-min(daos),1)} 道）＝同一件事持续进行（或近静止）——积分结构成立，中段压缩成持续态节点：'第a~b段无新事件'")
         elif abs(max(daos)-min(daos))/max(median_level,1) < 0.5 and not feats['孤立尖峰']:
-            R.append(f"- ✓ 低幅平稳带（极差/中位={round(abs(max(daos)-min(daos))/max(median_level,1),2)}）＝同一件事持续进行——积分结构成立，中段可压缩成持续态节点")
+            R.append(f"- ✓ 中幅平稳带（极差/中位={round(abs(max(daos)-min(daos))/max(median_level,1),2)}）＝活动强度稳定的一件事进行中——可压缩，注记节奏")
         elif feats['孤立尖峰']:
             R.append("- △ 存在孤立尖峰：该处要么真转场要么丢帧，需在尖峰位置采关键帧印证")
         else:
