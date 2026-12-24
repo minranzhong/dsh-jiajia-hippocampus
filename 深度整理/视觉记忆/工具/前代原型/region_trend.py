@@ -8,6 +8,7 @@
 """
 import sys, os, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # v1.2 整理后 pixel_tier 在上级工具/
 from pixel_tier import read_png
 
 def cell_diff(A, B, w, h, gx, gy, gw, gh):
