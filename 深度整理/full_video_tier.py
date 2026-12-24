@@ -61,10 +61,12 @@ def main():
         if i % 30 == 0: print(f"  {i}/{len(files)-1} ...", flush=True)
     n = len(daos)
     sd = sorted(daos); med = sd[len(sd)//2]
-    eps_pool = sorted(abs(daos[i]-daos[i-1]) for i in range(1,n)) 
-    mad = eps_pool[len(eps_pool)//2] if eps_pool else 0
-    spike_th = max(med + 5*max(mad, 0.3), 6)   # 尖峰＝远超中位与波动尺度
-    hi_th = 50
+    # 双通道尖峰判据：绝对线（默认锚下6道，随锚等比）与相对线（中位+5×波动MAD）取大——
+    # 静止为主的片子相对MAD≈0，纯相对阈值会把呼吸噪声当事件（锚170案误报98处），必须绝对线兜底
+    pool = sorted(abs(daos[i]-daos[i-1]) for i in range(1,n)) if n>1 else [0]
+    mad = pool[len(pool)//2] if pool else 0
+    spike_th = max(med + 5*max(mad, 0.3), 6.0)   # 绝对线不随锚缩放：道数随锚反比涨，线随锚缩＝双重放大
+    hi_th = 50.0*(3400.0/anchor)                  # 高占用线随锚同向放大（170锚→1000）；尖峰线保绝对
 
     lines = [f"# 整片档位曲线 · {os.path.basename(src)}", "",
              f"- 帧对数 {n}｜中位 {med:.1f} 道｜尖峰阈值 {spike_th:.1f}｜高占用线 {hi_th}",
