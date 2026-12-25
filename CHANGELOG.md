@@ -2,6 +2,8 @@
 
 本次为缺陷修复与执行链补齐，不改记忆库/注册表/尺表的数据格式，不改变既有 27 个子命令的参数兼容性。
 
+- **文档整理**：`深度整理/视觉记忆/设计/` 收录 10 篇设计稿（档位表、微积分逻辑、时间流积分、变化记忆单元、结构字典、体系总纲及探索笔记等），`深度整理/实验报告/` 收录 51 份离线对照记录与数据；设计稿中的未来构想均已标为未实装，实验记录属内部定性观察、非基准评测。
+
 - **修复「假路由」：读数磁头按尺的声明选择。** 新增 `hippo1/encoder_router.py`。`read / rooms / lookup / route` 新增 `--encoder {auto|ngram|semtable|corpsem:<词表.json>}`，默认 `auto`：逐把尺读取 `encoder_fp`（或注册表 `coord_id.encoder`）并选用匹配的编码器；未冻结的相对尺沿用 ngram 默认。显式指定与尺声明不一致时拒绝读数并返回退出码 2，不再用 28 维语义磁头去读 128 维 n-gram 原点。
 - **修复 `route` 在定稿注册表上的维度报错。** 定稿注册表的 18 把尺声明为 `ngram128-v1`，现在 `route --registry 06_通用尺/注册表_定稿.json --text "…"` 可正常返回命中尺与档位（如「确定性尺 第4档」）。注册表加载时校验 `coord_id.encoder` 与 `spec.encoder_fp` 不一致即拒绝。
 - **联合引擎从“只打标签”变为可执行。** 新增 `hippo1/joint_engine.py`：读取深度整理回写的 `engine_route` 与 `engine_cross_routes`，按 `math-principles / numerical-semantic / programmer-common-sense / model-reasoning` 四条通道构造提示，真实提交到用户配置的 OpenAI 兼容 `/chat/completions` 后端。用法：`python -m hippo1.joint_engine --store <*_structured.json> [--dry-run] [--max-calls N] [--out 报告.json]`。后端地址/模型/密钥只从 `HIPPO_JOINT_BASE_URL / HIPPO_JOINT_MODEL / HIPPO_JOINT_API_KEY`（或 `--base-url/--model`）读取；未配置时明确报不可用，不伪造推理。每个调用逐条记录成功/失败与耗时，结果写入独立报告、不回写源仓，属候选推论需人工复核。
