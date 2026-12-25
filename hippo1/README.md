@@ -19,6 +19,7 @@
 | `crossmerge.py` | crossmerge.py —— 第十七层·跨会话提炼（海马体自己合并，佳佳只决策修改 |
 | `embed_engine.py` | embed_engine.py —— Ollama embedding 真引擎（第二十六层·引擎补装 |
 | `encoder.py` | encoder.py —— 编码器接口与零依赖实现（海马体 V1 |
+| `encoder_router.py` | encoder_router.py — 编码器真路由（坐标读数的磁头选择 |
 | `engine_manager.py` | engine_manager.py —— 引擎管理器（第二十六层·服务管理层 |
 | `enzyme.py` | enzyme.py —— 第十二层·催化酶（壳酶：低覆盖文本里挖高频未知结构词→抗原→表位归并→酶/翻译/potency；实验原料，生产低覆 |
 | `folder_guard.py` | folder_guard.py —— 落盘守门件（第二十八层·防无限递归建夹 |
@@ -27,6 +28,7 @@
 | `highdim.py` | highdim.py —— 高维整理层：方法库目录队列（方法由大模型撰写 |
 | `house.py` | house.py —— 递归造房子：接住 |
 | `intent.py` | intent.py —— 第十九层·意图文件（后台佳佳的自主调用胶囊 |
+| `joint_engine.py` | joint_engine.py — 联合推理执行器（深度整理引擎路由的真正落点 |
 | `judge_muscle.py` | judge_muscle.py —— 灰带判定肌肉（consult gear3 的实现侧 |
 | `litwords.py` | litwords.py —— 词级多维文学尺读词器（内核版；随包预置词库，零外部依赖 |
 | `memory_manager.py` | memory_manager.py —— 记忆管理器（第二十六层·服务管理层 |

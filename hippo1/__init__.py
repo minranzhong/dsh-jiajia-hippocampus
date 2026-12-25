@@ -30,7 +30,7 @@
 """
 from __future__ import annotations
 
-__version__ = "1.2.0"   # 2026-12-16 首个正式版定号 1.0.0 并对外发布；2026-12-17 DSH 插件包适配升 PATCH 1.0.1（误升的 1.1.0 已撤回）；2026-12-18 打包清单修复升 PATCH 1.0.2
+__version__ = "1.2.1"   # 2026-12-16 首个正式版定号 1.0.0 并对外发布；2026-12-17 DSH 插件包适配升 PATCH 1.0.1（误升的 1.1.0 已撤回）；2026-12-18 打包清单修复升 PATCH 1.0.2；2026-12-26 PATCH 1.2.1：编码器真路由修复＋联合推理执行器
 
 from .activity import (COVARY_R, ORTHOGONAL_R, infer, preplay, propose,  # noqa: F401
                        relate, smelt)

@@ -380,7 +380,22 @@ class Registry:
             raise SpecError(f"注册表 schema 不符: {data.get('schema')} ≠ {SCHEMA}")
         reg = cls(enc=enc)
         for d in data.get("rulers", []):
-            reg.entries[d["id"]] = RegistryEntry(**d)
+            # 编码器身份兼容旧注册表：spec 缺 encoder_fp 时从 coord_id.encoder 回填；
+            # 两处都写了却不一致，说明坐标身份自相矛盾，直接拒绝加载。
+            spec_d = dict(d.get("spec") or {})
+            cid = d.get("coord_id") or {}
+            cenc = cid.get("encoder") if isinstance(cid, dict) else None
+            senc = spec_d.get("encoder_fp")
+            if cenc and senc and cenc != senc:
+                raise SpecError(
+                    f"尺 {d.get('id')} 的坐标身份冲突：coord_id.encoder={cenc} "
+                    f"≠ spec.encoder_fp={senc}")
+            if cenc and not senc:
+                spec_d["encoder_fp"] = cenc
+            item = dict(d)
+            if spec_d:
+                item["spec"] = spec_d
+            reg.entries[item["id"]] = RegistryEntry(**item)
         reg.axes = [reg.entries[i].to_spec() for i in data.get("axes", [])
                     if i in reg.entries]
         return reg

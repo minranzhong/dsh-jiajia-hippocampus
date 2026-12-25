@@ -1,3 +1,13 @@
+## v1.2.1（2026-12-26 · PATCH：坐标读数编码器真路由修复＋联合推理执行器）
+
+本次为缺陷修复与执行链补齐，不改记忆库/注册表/尺表的数据格式，不改变既有 27 个子命令的参数兼容性。
+
+- **修复「假路由」：读数磁头按尺的声明选择。** 新增 `hippo1/encoder_router.py`。`read / rooms / lookup / route` 新增 `--encoder {auto|ngram|semtable|corpsem:<词表.json>}`，默认 `auto`：逐把尺读取 `encoder_fp`（或注册表 `coord_id.encoder`）并选用匹配的编码器；未冻结的相对尺沿用 ngram 默认。显式指定与尺声明不一致时拒绝读数并返回退出码 2，不再用 28 维语义磁头去读 128 维 n-gram 原点。
+- **修复 `route` 在定稿注册表上的维度报错。** 定稿注册表的 18 把尺声明为 `ngram128-v1`，现在 `route --registry 06_通用尺/注册表_定稿.json --text "…"` 可正常返回命中尺与档位（如「确定性尺 第4档」）。注册表加载时校验 `coord_id.encoder` 与 `spec.encoder_fp` 不一致即拒绝。
+- **联合引擎从“只打标签”变为可执行。** 新增 `hippo1/joint_engine.py`：读取深度整理回写的 `engine_route` 与 `engine_cross_routes`，按 `math-principles / numerical-semantic / programmer-common-sense / model-reasoning` 四条通道构造提示，真实提交到用户配置的 OpenAI 兼容 `/chat/completions` 后端。用法：`python -m hippo1.joint_engine --store <*_structured.json> [--dry-run] [--max-calls N] [--out 报告.json]`。后端地址/模型/密钥只从 `HIPPO_JOINT_BASE_URL / HIPPO_JOINT_MODEL / HIPPO_JOINT_API_KEY`（或 `--base-url/--model`）读取；未配置时明确报不可用，不伪造推理。每个调用逐条记录成功/失败与耗时，结果写入独立报告、不回写源仓，属候选推论需人工复核。
+- **深度整理脚本如实标注职责。** `深度整理/indefinite_integral_structure.cjs` 回写 `engine_routes` 与 `engine_cross_routes`；报告改为说明“本脚本只产出路由标签，不调用模型”。
+- **新增回归样本**：`样本/encoder_router_test.py`（声明优先、显式选择、错配拒绝、CLI 实跑）与 `样本/joint_engine_test.py`（本地 HTTP 桩验证真实请求、通道分发、调用上限、跨条目任务、未配置后端报错）。
+
 ## v1.2.0（2026-12-25 · MINOR：新增视觉记忆工具链（研究预览））
 
 > 本次新增可选的「视觉记忆」工具链（研究预览，research preview），向后兼容，不改 v1.1 文本整理管线。
@@ -15,10 +25,10 @@
 - **语义微积分框架**（随包文档）：极限＝最小引力结构；导数＝极限下变化率；微分＝切分＋线性主部＋余项；积分＝累积还原（不定积分 F(x)+C 消假断点）；做题五步（偏导→二阶导→定上下限→不定积分→语义变换）。算法说明书区分已实现/部分实现/未实现与已知坑，不装完全形式化。
 - **三种特殊脚本尺子**：【佳佳/jiajia】尺（density_signal，全程检查器——任何阶段查可整理性）；积分结构（indefinite_integral_structure，未知目标混合库自认原理＋结构边回写仓）；微分组装（differential_assembly，切局部项带完整元数据）。
 - **新增脚本 13 个**（`深度整理/` 目录，Node.js 零依赖直跑）：pipeline.cjs 管线编排、to_standard_store.cjs 单向格式转换、gradient_discover / second_derivative / deep_organize / fix_coordinates / chain_reasoning_v2 / chain_gate / partial_recall_test / cut_signal 等。
-- **引擎路由**：基本引擎管认，联合引擎管推理；精度不满意请先用本插件附属联合引擎提升整理效果。
+- **引擎路由标签**：按关键词给条目写出路由建议；v1.2.1 起由 `hippo1.joint_engine` 实际执行（见最新条目）。
 - **局部微积分**：多决策/临时决策/场景决策的已有标签直接作为微积分结构贡献被识别，模型无需懂语义数学。
 - **修复**：①积分结构不回写→持久化入仓（修前 sleep 空转根因）②organize→consult 格式断层→单向转换器接通 ③浓度档位适配原子级输入 ④text-in-key 仓格式兼容。
-- **实验证明（网络公开知识，可复现）**：CRISPR/Git/丝绸之路三域打碎混合→海马体坐标自然分域（无预标签）→联合引擎涌现新推理（"rebase 不是修改历史，是创建平行历史"）→Stack Overflow/Bohrium/GitHub 多源验证通过。真整理，非复制粘贴。
+- **早期内部探索记录**（历史，非随包可复现的基准）：曾在内部交互会话中用网络公开知识（CRISPR/Git/丝绸之路）做过混合语料探索，其中的推理环节由当时接入的外部模型参与，不是本插件内置能力；现行边界以 v1.2.1 条目与 `深度整理/设计说明书.md` §五、§八为准。
 - **长期尺注册示范**（accept 七问全过）：语义微积分/设计架构/工程元认知/工程纪律/架构决策，三认可冻结，尺名即极限名。
 - **绘画推理线文档**：现实物理逻辑公理 P1-P9（光影比例定量闸）、模型参数固定推理公理 R1-R10（同题逆光 Anima vs 豆包差分实测）。
 - 版本六处同步；脱敏扫描零个人路径。

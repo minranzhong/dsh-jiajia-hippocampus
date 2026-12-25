@@ -29,6 +29,7 @@ from __future__ import annotations
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 from .encoder import Encoder, NGramEncoder
+from .encoder_router import encoder_for
 from .read import read
 from .spec import RulerSpec, SpecError
 
@@ -93,8 +94,14 @@ def address(items: Iterable, specs: Sequence[RulerSpec],
 
     `frame="root"` 用通用轴给绝对坐标；`frame=<房子号>` 用该房子的衍生尺给局部绝对坐标。
     """
-    e = enc or NGramEncoder()
     givers, doms, coord_label = coord_givers(specs, frame)
+    used_enc = {}
+
+    def _enc_for(sp):
+        es = encoder_for(enc, sp)
+        used_enc[sp.id] = getattr(es, "fp", "?")
+        return es
+
     records: List[dict] = []
     per_spec: Dict[str, int] = {sp.id: 0 for sp in doms}
     per_room: Dict[str, int] = {}
@@ -110,7 +117,7 @@ def address(items: Iterable, specs: Sequence[RulerSpec],
         room: Dict[str, Optional[int]] = {}
         room_ev: Dict[str, dict] = {}
         for sp in givers:
-            r = read(item["text"], sp, e)
+            r = read(item["text"], sp, _enc_for(sp))
             room[sp.id] = r["level"]
             room_ev[sp.id] = {"level": r["level"], "nearest": r["nearest"],
                               "distance": r["distance"], "radius": r["radius"],
@@ -124,7 +131,7 @@ def address(items: Iterable, specs: Sequence[RulerSpec],
         rooms: Dict[str, Optional[int]] = {}
         evidence: Dict[str, dict] = {}
         for sp in doms:
-            r = read(item["text"], sp, e)
+            r = read(item["text"], sp, _enc_for(sp))
             rooms[sp.id] = r["level"]
             if r["level"] is not None:
                 per_spec[sp.id] += 1
@@ -153,6 +160,18 @@ def address(items: Iterable, specs: Sequence[RulerSpec],
                    if any(v is not None for v in r["room"].values()))
     by_domain = sum(1 for r in records
                     if any(v is not None for v in r["rooms"].values()))
+    # 每把尺的坐标身份按它自己的磁头记；全部同宇宙时保留单值 encoder 字段。
+    uniq = sorted({v for v in used_enc.values() if v != "?"})
+    primary_enc = used_enc.get(givers[0].id) if givers else (
+        used_enc.get(specs[0].id) if specs else "?")
+    coord_ids = []
+    for sp in specs:
+        es = encoder_for(enc, sp)
+        coord_ids.append({"spec": sp.id, "role": sp.role,
+                          "encoder": getattr(es, "fp", "?"),
+                          "anchor": sp.fingerprint(es),
+                          "origin": f"{sp.origin_mode()}:{sp.origin_fp(es)}",
+                          "radius": round(sp.radius, 4)})
     return {
         "records": records,
         "summary": {"total": len(records), "absorbed": absorbed_n,
@@ -164,12 +183,10 @@ def address(items: Iterable, specs: Sequence[RulerSpec],
                     "coord_givers": [sp.id for sp in givers],
                     "axes": [sp.id for sp in givers if sp.role == "axis"],
                     "domains": [sp.id for sp in doms]},
-        "coord_id": {"encoder": e.fp, "frame": frame,
-                     "specs": [{"spec": sp.id, "role": sp.role,
-                                "anchor": sp.fingerprint(e),
-                                "origin": f"{sp.origin_mode()}:{sp.origin_fp(e)}",
-                                "radius": round(sp.radius, 4)}
-                               for sp in specs]},
+        "coord_id": {"encoder": primary_enc if len(uniq) <= 1 else "mixed",
+                     "frame": frame,
+                     "encoders_by_spec": used_enc,
+                     "specs": coord_ids},
     }
 
 

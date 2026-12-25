@@ -22,12 +22,13 @@ import math
 from typing import Dict, List, Optional, Sequence
 
 from .encoder import Encoder, NGramEncoder
+from .encoder_router import encoder_for
 from .spec import COS45, COS_BLUR, RulerSpec, nearest
 
 
 def ladder(spec: RulerSpec, enc: Optional[Encoder] = None) -> Optional[dict]:
     """投影阶梯：极轴 + 原点 → 每档锚在轴上的位置 + 用户刻度。"""
-    e = enc or NGramEncoder()
+    e = encoder_for(enc, spec)
     ax = spec.axis(e)
     ctr = spec.center(e)
     if ax is None or ctr is None:
@@ -46,7 +47,7 @@ def ladder(spec: RulerSpec, enc: Optional[Encoder] = None) -> Optional[dict]:
 
 def project(vec: Sequence[float], spec: RulerSpec,
             enc: Optional[Encoder] = None) -> Optional[float]:
-    e = enc or NGramEncoder()
+    e = encoder_for(enc, spec)
     ax = spec.axis(e)
     ctr = spec.center(e)
     if ax is None or ctr is None:
@@ -56,7 +57,7 @@ def project(vec: Sequence[float], spec: RulerSpec,
 
 def coord_id(spec: RulerSpec, enc: Optional[Encoder] = None) -> Dict[str, str]:
     """坐标系身份证：两条读数可比 ⇔ 这四项全同。"""
-    e = enc or NGramEncoder()
+    e = encoder_for(enc, spec)
     return {"encoder": e.fp, "anchor": spec.fingerprint(e),
             "origin": f"{spec.origin_mode()}:{spec.origin_fp(e)}", "spec": spec.id}
 
@@ -69,7 +70,7 @@ def read_vec(vec: Sequence[float], spec: RulerSpec,
     存在的理由（实证确立）："通用尺子是**给尺子住的、给尺子意义的坐标**"——
     要给一把尺定位，得拿它的**锚集质心**去读通用轴，而不是拿某一句话去读。
     """
-    e = enc or NGramEncoder()
+    e = encoder_for(enc, spec)
     out: dict = {
         "spec": spec.id, "coord_id": coord_id(spec, e), "text": label[:40],
         "level": None, "pos": None, "nearest": None,
@@ -129,7 +130,7 @@ def read_vec(vec: Sequence[float], spec: RulerSpec,
 
 def read(text: str, spec: RulerSpec, enc: Optional[Encoder] = None) -> dict:
     """一条记忆（文本）在某把尺上的读数：房间号 + 在不在的证据。"""
-    e = enc or NGramEncoder()
+    e = encoder_for(enc, spec)
     # 覆盖率闸（S1）：编码器自报认识度低时拒发读数——
     # "引擎看不懂这句"与"这句离锚远"是两种孤儿，不许混谈（L5 补全形态）。
     cov = getattr(e, "coverage", None)
@@ -190,11 +191,10 @@ def ruler_coord(spec: RulerSpec, axes: Sequence[RulerSpec],
 def read_rooms(text: str, specs: Sequence[RulerSpec],
                enc: Optional[Encoder] = None) -> dict:
     """**报房间号**：每把尺各报各的，正交并存，**不竞选、不排序、不仲裁**。"""
-    e = enc or NGramEncoder()
     rooms: Dict[str, Optional[int]] = {}
     evidence: Dict[str, dict] = {}
     for sp in specs:
-        r = read(text, sp, e)
+        r = read(text, sp, encoder_for(enc, sp))
         rooms[sp.id] = r["level"]
         evidence[sp.id] = {
             "level": r["level"], "nearest": r["nearest"], "pos": r["pos"],
@@ -208,8 +208,7 @@ def read_rooms(text: str, specs: Sequence[RulerSpec],
 
 def read_many(texts: Sequence[str], spec: RulerSpec,
               enc: Optional[Encoder] = None) -> List[dict]:
-    e = enc or NGramEncoder()
-    return [read(t, spec, e) for t in texts]
+    return [read(t, spec, enc) for t in texts]
 
 
 def invariant_report(text: str, enc: Optional[Encoder] = None) -> dict:

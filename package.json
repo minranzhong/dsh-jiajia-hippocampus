@@ -1,8 +1,8 @@
 {
   "name": "dsh-jiajia-hippo1",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
-  "description": "给 DeepSeek Harness 的本地长期记忆工具：把会话档案与文档整理成可检索、可追溯原文出处的记忆库（27 个子命令）；附 952 词 × 9 把词级文学尺，以及研究预览阶段的离线视觉记忆工具链。",
+  "description": "给 DeepSeek Harness 的本地长期记忆工具：把会话档案与文档整理成可检索、可追溯原文出处的记忆库（27 个子命令）；附 952 词 × 9 把词级文学尺、研究预览阶段的离线视觉记忆工具链，以及按尺声明路由编码器的读数入口和可配置的联合推理执行器。",
   "keywords": [
     "deepseek-harness",
     "dsh",

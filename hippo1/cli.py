@@ -17,6 +17,7 @@ from . import report
 from .semtable import BuiltinSemEncoder as _MAIN_ENC
 from .activity import infer, relate, smelt
 from .encoder import NGramEncoder
+from .encoder_router import EncoderRouteError, EncoderRouter
 from .gate import accept as gate_accept
 from .house import MAX_DEPTH, build_houses
 from .read import invariant_report, read
@@ -65,15 +66,21 @@ def build_parser() -> argparse.ArgumentParser:
     q = sub.add_parser("read", help="读一条记忆：房间号 + 在不在的证据")
     q.add_argument("--spec", required=True)
     q.add_argument("--text", action="append", required=True)
+    q.add_argument("--encoder", default="auto",
+                   help="读数磁头：auto（默认，跟随尺声明的坐标系）｜ngram｜semtable｜corpsem:<词表.json>")
 
     q = sub.add_parser("rooms", help="上架一批记忆：每把尺各报各的房间号（不竞选）")
     q.add_argument("--spec", action="append", required=True)
     q.add_argument("--file", required=True, help="每行一条；自动写 绝对路径:行号")
+    q.add_argument("--encoder", default="auto",
+                   help="读数磁头：auto（默认，逐尺跟随声明的坐标系）｜ngram｜semtable｜corpsem:<词表.json>")
 
     q = sub.add_parser("lookup", help="按房间号查人：先报房间号，再看谁在里面")
     q.add_argument("--spec", required=True)
     q.add_argument("--level", type=int, required=True)
     q.add_argument("--corpus", required=True, help="已上架的语料文件（每行一条）")
+    q.add_argument("--encoder", default="auto",
+                   help="读数磁头：auto（默认，跟随尺声明的坐标系）｜ngram｜semtable｜corpsem:<词表.json>")
 
     q = sub.add_parser("house", help="递归造房子：读不出的不硬塞，够格的另立新尺接住")
     q.add_argument("--spec", action="append", required=True)
@@ -101,6 +108,8 @@ def build_parser() -> argparse.ArgumentParser:
                        help="一条向量该参考哪些已登记的尺（整理/推理/熔炼的调用口）")
     q.add_argument("--registry", required=True)
     q.add_argument("--text", action="append", required=True)
+    q.add_argument("--encoder", default="auto",
+                   help="读数磁头：auto（默认，逐尺跟随注册表声明的坐标系）｜ngram｜semtable｜corpsem:<词表.json>")
 
     q = sub.add_parser("activity",
                        help="活动层：尺间组织 + 推理 + 熔炼（产物不写回坐标层）")
@@ -446,7 +455,8 @@ def _main_impl(argv=None) -> int:
 
     if args.cmd == "read":
         spec = _load(args.spec)
-        readings = [read(t, spec, enc) for t in args.text]
+        router = EncoderRouter(args.encoder)
+        readings = [read(t, spec, router) for t in args.text]
         out(readings, report.brief_read(readings, {spec.id: _label(spec)}))
         return 0
 
@@ -456,7 +466,7 @@ def _main_impl(argv=None) -> int:
         rows = Path(args.file).read_text(encoding="utf-8").splitlines()
         items = [{"text": r, "source": f"{abs_path}:{i}"}
                  for i, r in enumerate(rows, 1) if r.strip()]
-        res = address(items, specs, enc)
+        res = address(items, specs, EncoderRouter(args.encoder))
         out(res, report.brief_address(res, {s.id: _label(s) for s in specs}))
         return 0
 
@@ -466,7 +476,7 @@ def _main_impl(argv=None) -> int:
         rows = [{"text": t, "source": f"{p.resolve()}:{i}"}
                 for i, t in enumerate(
                     p.read_text(encoding="utf-8").splitlines(), 1) if t.strip()]
-        res = address(rows, [spec], enc)
+        res = address(rows, [spec], EncoderRouter(args.encoder))
         hits = lookup(res["records"], spec.id, args.level)
         obj = {"spec": spec.id, "level": args.level,
                "total": res["summary"]["total"],
@@ -563,7 +573,7 @@ def _main_impl(argv=None) -> int:
         return 0
 
     if args.cmd == "route":
-        reg = Registry.load(args.registry, enc=enc)
+        reg = Registry.load(args.registry, enc=EncoderRouter(args.encoder))
         results = [reg.route(t) for t in args.text]
         out(results, "\n".join(report.brief_route(r) for r in results))
         return 0
@@ -1111,6 +1121,9 @@ def main(argv=None) -> int:
     raw = list(sys.argv[1:]) if argv is None else list(argv)
     try:
         rc = _main_impl(raw)
+    except EncoderRouteError as exc:
+        print(f"[编码器路由拒绝] {exc}", file=sys.stderr)
+        rc = 2
     finally:
         if not any(x in ("-h", "--help") for x in raw):
             try:

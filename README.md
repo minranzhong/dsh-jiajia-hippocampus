@@ -1,4 +1,4 @@
-# 佳佳的海马体插件（v1.2.0）
+# 佳佳的海马体插件（v1.2.1）
 
 **给大语言模型一个可追溯的本地记忆库。** 它把会话档案和文档整理成可查询、可核对来源的记忆条目；结果尽量回到原文出处，测不准或找不到时明确说明。
 
@@ -7,14 +7,14 @@
 - **维护**：合并重复记忆、检查孤立或可疑条目、按轮巩固关系、导出为其他工具可读的向量库。
 - **可选扩展**：952 词 × 9 把词级文学尺，用于逐词分析文本的感官、情绪、语体等维度；v1.2 起另附**视觉记忆工具链（研究预览）**，用离线抽帧与变化度量生成值得优先查看的画面片段候选，不做语义理解，详见[视觉记忆功能说明](深度整理/视觉记忆/入门用法.md)。
 
-当前版本 v1.2.0，MIT 许可。核心记忆整理与查询只依赖 Python 标准库，不需要数据库、云端服务或 API 密钥。
+当前版本 v1.2.1，MIT 许可。核心记忆整理与查询只依赖 Python 标准库，不需要数据库、云端服务或 API 密钥。
 
 ![演示仪表盘：整理后的记忆库总览，每条记忆带主题坐标、出处与体检标记](演示/仪表盘预览.png)
 
 **安装方式（任选其一）**
 
 - **npm**：`npm i dsh-jiajia-hippo1`。安装后的包目录包含内核、尺表、说明书与深度整理脚本。
-- **GitHub Release**：从 [Releases v1.2.0](https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/tag/v1.2.0) 下载 `dsh-jiajia-hippo1-1.2.0.tgz`。
+- **GitHub Release**：从 [Releases v1.2.1](https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/tag/v1.2.1) 下载 `dsh-jiajia-hippo1-1.2.1.tgz`。
 - **源码**：`git clone` 本仓库后运行 `python setup.py`。
 
 先对齐三个名字：**仓库** `dsh-jiajia-hippocampus` ＝ **内核与命令行** `hippo1` ＝ **DSH 插件显示名**「佳佳的海马体」，说的是同一个东西；下文命令里统一出现的是 `hippo1`。
@@ -66,6 +66,27 @@
 完整定位、工作原理、命令与限制见 [`深度整理/视觉记忆/入门用法.md`](深度整理/视觉记忆/入门用法.md)。
 
 
+## 编码器路由与联合推理（v1.2.1）
+
+**编码器路由（坐标读数）。** 每把冻结的尺在 `encoder_fp`（或注册表 `coord_id.encoder`）里声明自己所在的坐标系。`read / rooms / lookup / route` 默认 `--encoder auto`：逐把尺选择匹配的磁头并校验维度；亦可显式指定 `--encoder ngram|semtable|corpsem:<词表.json>`。请求与尺声明不一致时命令拒绝读数并返回退出码 2，不静默换维。修复后 `route` 可在定稿注册表上正常使用：
+
+```bash
+python -m hippo1.cli route --registry 06_通用尺/注册表_定稿.json --text "我已经确认过，查证过了"
+# → 确定性尺 第4档   [G1:4]
+```
+
+**联合推理执行器。** `深度整理/indefinite_integral_structure.cjs` 只做机械识别并写出 `engine_route` / `engine_cross_routes` 标签，不调用模型。要执行这些路由，需要配置一个 OpenAI 兼容 Chat Completions 后端（模型与额度由使用者自备）：
+
+```bash
+# 环境变量：HIPPO_JOINT_BASE_URL（如 https://api.deepseek.com/v1 或本机 Ollama 的 /v1）
+#           HIPPO_JOINT_MODEL、HIPPO_JOINT_API_KEY（本地服务可留空）
+python -m hippo1.joint_engine --store 你的仓_structured.json --dry-run   # 只查看路由计划
+python -m hippo1.joint_engine --store 你的仓_structured.json --max-calls 20 --out joint_report.json
+```
+
+执行器按「数理原理 / 数值语义 / 编程常识 / 通用推理」四条通道构造提示并逐条提交，成功、失败与耗时逐条写入独立报告，不回写源仓。默认最多调用 20 次（`--max-calls` 可调，0 为不限）；未配置后端时明确报错，不伪造推理结果。模型返回的是候选推论，需人工复核，不等于已证实事实。
+
+
 ## 三分钟上手
 
 准备：Python 3.10 或更新版本（核心部分在 Windows、Python 3.13 环境实测通过）；核心记忆功能不需要安装任何第三方包，也不需要配置数据库或 API 密钥。
@@ -106,7 +127,7 @@ python -m hippo1.cli consult "花盆到底是谁弄倒的" --store 演示/demo_�
 
 **安装（任选其一）**
 
-- **预构建包**：从 [Releases v1.2.0](https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/tag/v1.2.0) 下载 `dsh-jiajia-hippo1-1.2.0.tgz`；桌面端在 **插件 → 添加插件** 选择该包（或命令行 `dsh plugin --profile web add https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/download/v1.2.0/dsh-jiajia-hippo1-1.2.0.tgz`）。
+- **预构建包**：从 [Releases v1.2.1](https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/tag/v1.2.1) 下载 `dsh-jiajia-hippo1-1.2.1.tgz`；桌面端在 **插件 → 添加插件** 选择该包（或命令行 `dsh plugin --profile web add https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/download/v1.2.1/dsh-jiajia-hippo1-1.2.1.tgz`）。
 - **本地仓库**：在 **插件 → 添加插件** 选择本仓库根目录（或 `dsh plugin --profile web add <本仓库目录>`）。
 - 装好后刷新插件或新开会话，工具列表里会出现 `hippo1`。
 
@@ -204,8 +225,8 @@ python 脚本层/全量实测/run_full_cycle.py --sessions <会话目录> --out 
 
 - **它不会假装理解。** 固定字面引擎对口语、抽象句的覆盖有限；测不出来时会如实显示"未定位"，接入语义模型或补主题尺子后能覆盖更多。
 - **它是整理器官，不是聊天机器人。** 它负责把记忆摆对位置、留住出处；最终回不回答、怎么措辞由调用它的 AI 负责。
-- **有几个已登记的已知问题**：`route` 这条命令在当前定稿尺表上会因坐标维度不一致报错；`audit/view/sleep` 需显式传注册表；场景前缀表还没补全 PNT/TTS/SPC。完整列表见下文和 [`说明书.md`](说明书.md)「已知边界」。
-- 当前版本 **v1.2.0**：新增可选的视觉记忆工具链，定位为**研究预览**（见上节）；核心文本记忆管线与 v1.1.0 保持一致。
+- **仍存在的已知问题**：`audit/view/sleep` 需显式传注册表；场景前缀表还没补全 PNT/TTS/SPC。完整列表见下文和 [`说明书.md`](说明书.md)「已知边界」。
+- 当前版本 **v1.2.1**：修复坐标读数的编码器路由（`read/rooms/lookup/route` 按尺声明自动选磁头，支持显式 `--encoder`），并新增可配置的联合推理执行器 `python -m hippo1.joint_engine`（见「编码器路由与联合推理」）；视觉记忆工具链为**研究预览**（见上节）。核心文本记忆管线与 v1.1.0 保持一致。
 - 上一版 **v1.1.0** 新增文本侧深度整理模式：三把脚本尺与 13 个 Node.js 脚本，向后兼容。详见 [`深度整理/更新日志.md`](深度整理/更新日志.md) 与 [`CHANGELOG.md`](CHANGELOG.md)。版本号规则见 [`版本号纪律.md`](版本号纪律.md)。
 
 ## 给开发者和 AI 读者
@@ -226,7 +247,7 @@ REG＝`06_通用尺/注册表_定稿.json`。任何命令加 `--json` 输出完�
 | 新尺验收（A1–A7） | `accept --spec 尺.json [--others 对照尺.json]` |
 | 登记尺子（R1–R5） | `register --spec 尺.json --registry <注册表>` |
 | 看注册表 / 取尺 | `registry --registry REG [--call 名字]` |
-| 推荐参考尺（**已知跨宇宙报错**） | `route --registry REG --text "…"` |
+| 推荐参考尺（按注册表声明的编码器读数） | `route --registry REG --text "…" [--encoder auto\|ngram\|semtable]` |
 | 关系 / 推理 / 熔炼候选 | `activity --spec 尺.json --file 语料.txt` |
 | 冻结坐标系 | `freeze --spec 尺.json [--origin] [--fingerprint]` |
 | 语言层自检 | `langcheck [--spec 尺.json] [--text "…"]` |
@@ -301,7 +322,7 @@ REG＝`06_通用尺/注册表_定稿.json`。任何命令加 `--json` 输出完�
 
 ## 已知边界（开发者细节）
 
-- `route` 当前用定稿注册表会抛 `ValueError: origin dim 128 != 读数空间 dim 28`（定稿 origin 按 ngram128 冻结，而读尺用 28 维 sem）；待拍板修法，未擅改坐标层。
+- 编码器路由：`auto` 逐尺跟随声明的坐标系；显式 `--encoder` 与尺声明或冻结原点维度不一致时返回退出码 2。未声明坐标系的相对尺默认 ngram。
 - `audit/view/sleep` 不传 `--registry` 时默认查找漏了包内 `06_通用尺/` 候选，会报"注册表三候选全缺"；请显式传入。
 - 长期尺授权只由 `regrade --auth` 机检（`designed_by`＋`std_vectors` 实存）；`register` 无 `--auth`，文档旧称的 `ruler_anchor` 机检当前代码未见（纪律仍须守）。
 - `spec.SCENE_PREFIX` 当前只登记 memory/文学(LIT)/编程(PRG)；文档列的 PNT/TTS/SPC 尚未入表。

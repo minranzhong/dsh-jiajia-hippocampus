@@ -18,7 +18,7 @@ PY = sys.executable
 MIN = (3, 10)
 # 版本单一真源（12-13 改进②，S14 牌驱动）：其余各处（README 标题/
 # meta.json/CHANGELOG 首条）由自检阶段对账本常量，不许手写漂移
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 REG_CLI = "06_通用尺/注册表_定稿.json"
 

@@ -186,8 +186,8 @@ for (const k of orphanBlocks.slice(0, 15)) R += `- ${k.split('/').pop()} [${item
 
 R += `\n## 大头\n余项${orphanBlocks.length}块＝导数未定义＝积分空洞。大头在弱吸引（命中1）区域。\n`;
 
-// ═══ 引擎路由层（联合引擎能力接入）═══
-// 基本引擎只做机械识别，深度推理路由到联合引擎
+// ═══ 引擎路由层（路由建议；实际执行见 hippo1/joint_engine.py）═══
+// 基本引擎只做机械识别；这里只产出路由标签，不调用模型
 const ENGINE_ROUTES = {
   'math-principles': /因为|所以|导致|机制|速率|阈值|因果|原理|定律|方程|转化|守恒/,
   'numerical-semantic': /\d+%|\d+:\d+|比例|频率|浓度|温度|哈希|SHA|440|Hz|mm|倍|度/,
@@ -209,8 +209,8 @@ const crossRoutes = implicitEdges.filter(e => e.from !== e.to).map(e => ({
   from: e.from, to: e.to, engine: 'model-reasoning', reason: '跨原子因果推导需联合引擎'
 }));
 
-R += `\n## 引擎路由（联合引擎接入点）\n\n`;
-R += `基本引擎已完成机械识别。以下路由到联合引擎做深度推理：\n\n`;
+R += `\n## 引擎路由（交给联合推理执行器）\n\n`;
+R += `基本引擎已完成机械识别。以下为按关键词规则给出的路由建议；要实际推理，请运行 \`python -m hippo1.joint_engine --store <本结构化仓>\`（需配置 OpenAI 兼容后端）。\n\n`;
 R += `| 原子 | 路由引擎 | 内容 |\n|---|---|---|\n`;
 for (const r of routing.slice(0, 20)) {
   R += `| ${r.address.split('/').pop().slice(0,20)} | ${r.engines.join('+')} | ${r.text.replace(/\s+/g,' ').slice(0,35)} |\n`;
@@ -219,9 +219,9 @@ if (crossRoutes.length) {
   R += `\n跨原子推导路由：\n`;
   for (const c of crossRoutes) R += `- ${c.from.split('/').pop()} → ${c.to.split('/').pop()}：${c.engine}（${c.reason}）\n`;
 } else {
-  R += `\n跨原子推导：当前0条（基本引擎未产出跨原子连接）。需联合引擎对同域原子做因果/结构推导以涌现新推理。\n`;
+  R += `\n跨原子推导：当前0条（基本引擎未产出跨原子连接）。\n`;
 }
-R += `\n**精度不满意时：按上表路由调联合引擎。基本引擎管认，联合引擎管推理。**\n`;
+R += `\n**说明：本脚本只产出路由标签，不调用模型。** 基本引擎管机械识别；深度推理由 \`hippo1.joint_engine\` 执行，模型产出是候选，不是已证实事实。\n`;
 
 if (outFile) { fs.writeFileSync(outFile, R, 'utf8'); console.log('写入:', outFile); }
 else console.log(R);
@@ -251,6 +251,6 @@ for (const e of implicitEdges) {
 for (const r of routing) {
   if (updatedItems[r.address]) updatedItems[r.address].engine_route = r.engines;
 }
-const structuredStore = { schema: j.schema || 'hippo1-standard-store/1.0', engine: j.engine || '', items: updatedItems, structure_added: { edges: edgesWritten, date: new Date().toISOString() } };
+const structuredStore = { schema: j.schema || 'hippo1-standard-store/1.0', engine: j.engine || '', items: updatedItems, structure_added: { edges: edgesWritten, date: new Date().toISOString() }, engine_routes: routing, engine_cross_routes: crossRoutes };
 fs.writeFileSync(storeOut, JSON.stringify(structuredStore, null, 2), 'utf8');
 console.log(`结构回写：${edgesWritten} 条结构边 → ${storeOut.split(/[\\/]/).pop()}（源未改）`);

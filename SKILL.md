@@ -1,4 +1,4 @@
-# dsh-jiajia-hippocampus · 佳佳的海马体插件（技能入口 · v1.2.0）
+# dsh-jiajia-hippocampus · 佳佳的海马体插件（技能入口 · v1.2.1）
 
 何时想起：记忆要巩固/消化/防混淆/联想召回/主动遗忘/判断落位/
 界定整理问题时用本插件——对标生物海马体功能（位置/网格细胞、
@@ -20,7 +20,9 @@
   `--word "月光"`／`--text "…"` 直接读，未收录词如实报未知不硬猜；独立词级宇宙，不动 18 通用轴与既有 10 把句子文学尺。
 
 **视觉记忆工具链（v1.2 新增 · 研究预览，未经大规模测试）**：离线抽帧→变化档位→候选区段与结构测量；只输出变化线索，不做语义理解。功能说明、命令与限制见 深度整理/视觉记忆/入门用法.md。
-**深度整理模式（v1.1.0 新增，附加能力不改旧管线）**：需要从混合/未知内容认出原理结构时用 深度整理/ 三把尺——density_signal.cjs（全程体检可整理性）、indefinite_integral_structure.cjs（积分结构：认原理＋回写仓）、differential_assembly.cjs（微分组装切局部项）；一条龙跑 pipeline.cjs。原则：先积分再一切；基本引擎管认，精度不满意用附属联合引擎推理。详见 深度整理/设计说明书.md。
+**深度整理模式（v1.1.0 新增，附加能力不改旧管线）**：需要从混合/未知内容认出原理结构时用 深度整理/ 三把尺——density_signal.cjs（全程体检可整理性）、indefinite_integral_structure.cjs（积分结构：认原理＋回写 engine_route）、differential_assembly.cjs（微分组装切局部项）；一条龙跑 pipeline.cjs。原则：先积分再一切。基本引擎管机械识别；深度推理由 `python -m hippo1.joint_engine --store <*_structured.json>` 执行，需配置 OpenAI 兼容后端。详见 深度整理/设计说明书.md。
+
+**坐标读数编码器路由（v1.2.1）**：`read/rooms/lookup/route` 默认 `--encoder auto`，逐尺按 encoder_fp/coord_id.encoder 选磁头；可显式 `--encoder ngram|semtable|corpsem:<词表.json>`，错配拒绝。详见 README「编码器路由与联合推理」。
 
 **尺子权责（加载本技能的 Agent 硬约束，全文见 说明书/尺子体系权责说明.md）**：
 - 你**无权自主注册长期尺**：可出方案/展示指标/评估适配，必须等
