@@ -327,7 +327,7 @@ def _axis_ids(enc, registry=None) -> set:
 
 
 def _temp_vectorlibs(res, args, specs, sem):
-    """2026-12-15 夜（哥哥令）：自动临时向量库——用户不知情也落盘。
+    """2026-12-15 夜（项目决定）：自动临时向量库——用户不知情也落盘。
     · 首执 `*_临时向量库_首执.json`：每个未分解/未过闸的 memory row 的 vec＋
       尽可能读出的 coords（给还没分解完的向量先占坐标，只读候选，不入正账）。
     · 首轮末 `*_临时向量库_首轮末.json`：第一轮整理成果（干净 cores 带 coords+vec）
@@ -979,7 +979,7 @@ def _main_impl(argv=None) -> int:
 
 
 def _auto_temp_runtime(args):
-    """2026-12-15 夜（哥哥令）：正交脚本统一临时向量库。
+    """2026-12-15 夜（项目决定）：正交脚本统一临时向量库。
 
     每个独立命令执行完（organize 除外——它另有首执/首轮末两份专门库），
     把本次触及的记忆文本写进统一滚动临时库：

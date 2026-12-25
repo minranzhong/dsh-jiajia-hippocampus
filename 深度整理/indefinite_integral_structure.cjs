@@ -94,7 +94,7 @@ const GENERIC = new Set(['参数','物理','执行','逻辑','模型','环境','
 const PRINCIPLE_LAYER = /公理|审美|治理|主框架|CVS|HDRVL|知识穹顶/;
 const PRINCIPLE_CONTENT = /铁律|纪律|原则|必须|不可|禁止|永远|一律|规矩/;
 // 决策标识别（多决策/临时决策/场景决策的已有标签＝微积分贡献）
-const DECISION_MARKERS = /决策·|importance=critical|环境·P|临时决策|场景决策|裁定|哥哥定|哥哥纠正/;
+const DECISION_MARKERS = /决策·|importance=critical|环境·P|临时决策|场景决策|裁定|作者定|作者纠正|项目约定/;
 const principleTerms = {};
 for (const k of keys) {
   const b = items[k];

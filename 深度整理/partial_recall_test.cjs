@@ -1,6 +1,7 @@
 // partial_recall_test.cjs — 偏导召回测试（未积分状态）
 const fs = require('fs');
-const store = process.argv[2] || 'D:/DSHDownLoad/跨设备转移区/1.2/整合迁移包/02_海马体向量库/仓/exp仓_整.json';
+const store = process.argv[2];
+if (!store) { console.error('用法: node partial_recall_test.cjs <整仓.json> [关键词] [轴]'); process.exit(1); }
 const keyword = process.argv[3] || '分类';
 const axis = process.argv[4] || 'G1'; // 偏导方向：固定这把尺
 

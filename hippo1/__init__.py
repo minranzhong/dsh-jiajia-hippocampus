@@ -30,7 +30,7 @@
 """
 from __future__ import annotations
 
-__version__ = "1.1.0"   # 2026-12-16 首个正式版定号 1.0.0 并对外发布；2026-12-17 DSH 插件包适配升 PATCH 1.0.1（误升的 1.1.0 已撤回）；2026-12-18 打包清单修复升 PATCH 1.0.2
+__version__ = "1.2.0"   # 2026-12-16 首个正式版定号 1.0.0 并对外发布；2026-12-17 DSH 插件包适配升 PATCH 1.0.1（误升的 1.1.0 已撤回）；2026-12-18 打包清单修复升 PATCH 1.0.2
 
 from .activity import (COVARY_R, ORTHOGONAL_R, infer, preplay, propose,  # noqa: F401
                        relate, smelt)
@@ -116,5 +116,3 @@ from .embed_engine import OllamaEmbedEncoder, BailianEmbedEncoder, OnnxEmbedEnco
 from .nerve_signals import register as nerve_register, fire as nerve_fire, history as nerve_history
 from .store_manager import StoreManager
 from .memory_manager import MemoryManager
-
-

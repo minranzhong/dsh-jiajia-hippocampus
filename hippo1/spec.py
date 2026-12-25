@@ -37,7 +37,7 @@ COS_BLUR = 0.03                            # 45° 守带（仅用于 band 展示
 ROLES = ("axis", "domain", "derived")
 
 
-# 场景前缀表（12-11 哥哥定）：非记忆场景必带前缀，无前缀＝记忆场景
+# 场景前缀表（12-11 项目约定）：非记忆场景必带前缀，无前缀＝记忆场景
 SCENE_PREFIX = {"memory": "", "文学": "LIT", "编程": "PRG"}
 
 
@@ -65,13 +65,13 @@ class RulerSpec:
     radius: float = SIN45                                  # 吸附半径（距离硬阈值，一刀切）
     anchor_fp: Optional[str] = None
     encoder_fp: Optional[str] = None
-    # 尺身份（哥哥 12-11 定档）：axis（通用尺，永不晋升永不降级）|
+    # 尺身份（项目约定（12-11）档）：axis（通用尺，永不晋升永不降级）|
     # longterm（长期专用尺：须大模型认真设计＋标准向量/向量库参照）|
     # temporary（临时尺：小模型/海马体/大模型临时写，默认可弃）
     grade: str = ""
     designed_by: str = ""          # 长期尺必填：设计者与时刻签名
     std_vectors: list = field(default_factory=list)  # 长期尺必填：标准向量库参照路径
-    # 场景（哥哥 12-11 定）：非记忆场景的尺必须带场景前缀，防情景打架
+    # 场景（项目约定（12-11））：非记忆场景的尺必须带场景前缀，防情景打架
     # （文学情景与做事情景各量各的）；无前缀＝默认记忆场景
     scene: str = "memory"
 
@@ -126,7 +126,7 @@ class RulerSpec:
             bad.append(f"锚档少于 2 档（当前 {len(lv)}）——尺没有形体")
         if any(not str(self.anchors[lvl]).strip() for lvl in lv):
             bad.append("存在空锚句")
-        # 长度守卫（12-11 哥哥"房间装不下"病灶实测定档）：28 维均值编码
+        # 长度守卫（12-11 作者"房间装不下"病灶实测定档）：28 维均值编码
         # 在 22 字处语义断崖（cos 1.0→0.35），无关长句塌缩互似 0.89——
         # 锚句超长/极差过大＝稀释塌缩与 A2/A6 假乱的共同根因。
         # 适用＝非记忆场景（sem/embed 空间新建尺）；记忆场景 18 轴冻结于
@@ -144,7 +144,7 @@ class RulerSpec:
             bad.append("origin 给了空向量")
         if self.ticks and set(self.ticks) != set(lv):
             bad.append(f"刻度档位与锚档位不一致: {sorted(self.ticks)} vs {lv}")
-        # 场景前缀机检（12-11 哥哥定：文学情景与做事情景不许打架，
+        # 场景前缀机检（12-11 项目约定：文学情景与做事情景不许打架，
         # 非记忆场景必带场景前缀；无前缀＝默认记忆场景）
         sc = self.scene or "memory"
         if sc != "memory":

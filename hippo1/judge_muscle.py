@@ -65,7 +65,7 @@ def _raw(prompt: str, timeout: int = 240, model: str = "qwen2.5:0.5b") -> str:
 def ask(a: str, b: str, model: str = "qwen2.5:0.5b",
         dims: list | None = None) -> str:
     """白名单兜底判定：非 是/否/不确定 开头一律不确定（gear5 交人）。
-    dims＝临时决策预案（哥哥 12-14 定）：按场景重要性选定的优先
+    dims＝临时决策预案（项目约定（12-14））：按场景重要性选定的优先
     检索维度，注入 prompt 使判定沿这些维度推理——临时、会话级、
     不落盘不进尺系，输出侧须明示。"""
     prompt = PROMPT.format(a=a[:100], b=b[:100])
@@ -92,7 +92,7 @@ def dims_note(dims: list) -> str:
 
 def probe_majority(model: str = "qwen2.5:0.5b", rounds: int = 3,
                    need: int = 2) -> tuple[bool, list]:
-    """多数决探针预案（哥哥 12-14 定）：probe 跑 rounds 轮，
+    """多数决探针预案（项目约定（12-14））：probe 跑 rounds 轮，
     全对轮数 ≥ need 才许上任——对抗单轮随机波动（实测同配置
     先后 5/6 与 6/6）。返回 (上任?, 各轮读数)。"""
     reads = []

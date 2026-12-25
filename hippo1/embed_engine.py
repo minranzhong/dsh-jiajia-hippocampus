@@ -136,7 +136,7 @@ class BailianEmbedEncoder:
 
 
 class OnnxEmbedEncoder:
-    """吸附层第二档（哥哥 12-12 双层引擎定案）：本地 ONNX bge-small-zh。
+    """吸附层第二档（作者 12-12 双层引擎定案）：本地 ONNX bge-small-zh。
 
     坐标层定盘星＝builtin-sem 不随本件变——**换磁铁不重冻**；
     本件只影响吸附动作（聚类/联想/导航）质量。
@@ -148,7 +148,7 @@ class OnnxEmbedEncoder:
     """
     name = "onnx-embed"
     fp = "onnx-bge-small-zh-512d"          # 实例化按 engine 覆盖
-    # 引擎档案（均 MIT 可捆绑，见 LICENSES.md；磁铁按场景分工·哥哥改判）
+    # 引擎档案（均 MIT 可捆绑，见 LICENSES.md；磁铁按场景分工·项目改判）
     ENGINES = {
         "bge-small-zh": {          # 中文记忆库默认磁铁
             "sub": "",             # 根目录（兼容首建缓存）

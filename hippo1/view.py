@@ -1,4 +1,4 @@
-r"""view.py —— 活仓实时视图（第二十三层呈现件，哥哥 12-10 令：
+r"""view.py —— 活仓实时视图（第二十三层呈现件，项目约定（12-10）：
 仪表盘必须随海马体整理变更而更新，不再是 12-09 的快照尸体）
 
 一个函数一条命令：`hippo.py view --store 仓/xxx.json` 读**当下**仓文件
@@ -30,9 +30,9 @@ _STYLE = ("body{font:14px/1.6 'Segoe UI',sans-serif;background:#12161c;"
 def store_html(store_path, out_path=None, axis_ids: Sequence[str] = (),
                title: Optional[str] = None) -> dict:
     """渲染仓 json 为**页面组**：总览＋每会话下钻页（同目录相对链接，
-    整组搬家不断链——哥哥 12-10 实证病根：单页迁移把 href 扯断＋状态烤死）。
+    整组搬家不断链——作者 12-10 实证病根：单页迁移把 href 扯断＋状态烤死）。
     状态永远从当下仓 json 现读——仓变了重跑即最新。
-    v3（哥哥追问"65% 却没查看按钮，我没看到我说过的"）：
+    v3（作者追问"65% 却没查看按钮，我没看到我说过的"）：
     ①自动配对生仓 → **未落位候处区**整段列出（红灯必须照出灯下是谁）；
     ②仓侧跑 sentinel 断言 → **报警样本清单**逐条锚点直达；
     ③条目卡带 id 锚，报警可点跳。"""
@@ -147,7 +147,7 @@ def store_html(store_path, out_path=None, axis_ids: Sequence[str] = (),
                 else:
                     sent_html.append(f"<div class=card>{_h.escape(str(v)[:100])}</div>")
 
-    # ── 未落位候处区（哥哥说的话没进正账的都在这里，全文可看）──
+    # ── 未落位候处区（作者说的话没进正账的都在这里，全文可看）──
     raw_html = []
     if raw_items:
         raw_html.append(f"<h2>⏳ 未落位候处（生仓 {len(raw_items)} 条——"

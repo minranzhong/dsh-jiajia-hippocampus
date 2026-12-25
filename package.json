@@ -1,8 +1,8 @@
 {
   "name": "dsh-jiajia-hippo1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
-  "description": "给 DeepSeek Harness 的本地长期记忆助手：把聊天记录和文档整理成可检索、可追溯、带原文出处的记忆库；附 952 词 × 9 把词级文学尺，支持回忆、合并、体检、导出与逐词文学分析。",
+  "description": "给 DeepSeek Harness 的本地长期记忆工具：把会话档案与文档整理成可检索、可追溯原文出处的记忆库（27 个子命令）；附 952 词 × 9 把词级文学尺，以及研究预览阶段的离线视觉记忆工具链。",
   "keywords": [
     "deepseek-harness",
     "dsh",
@@ -15,7 +15,9 @@
     "knowledge-management",
     "recall",
     "notes",
-    "literary-analysis"
+    "literary-analysis",
+    "visual-memory",
+    "video-analysis"
   ],
   "main": "lib/index.js",
   "exports": {
@@ -65,7 +67,9 @@
     "场景资产/**/*.json",
     "场景资产/**/*.md",
     "深度整理/**/*.cjs",
-    "深度整理/**/*.md"
+    "深度整理/**/*.md",
+    "深度整理/**/*.py",
+    "深度整理/**/*.json"
   ],
   "engines": {
     "node": ">=20",
@@ -81,4 +85,3 @@
   },
   "license": "MIT"
 }
-
