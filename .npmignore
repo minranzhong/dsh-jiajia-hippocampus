@@ -1,5 +1,11 @@
 __pycache__/
 *.pyc
 *.pyo
-*.pyc
 .DS_Store
+
+# 运行时数据与内部过程材料（files 白名单已挡，此处双保险）
+.hippo_work/
+工作区/
+.hippo
+视觉记忆/实验报告/
+绘画推理线/
