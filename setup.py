@@ -147,7 +147,7 @@ def main():
         pj = json.loads((HERE / "package.json").read_text("utf-8"))
         patch_rel = (pj.get("dsh", {}).get("bundle", {}) or {}).get("patch", "")
         bundle_ok = (
-            pj.get("name") == "dsh-jiajia-hippo1"
+            pj.get("name") == "dsh-jiajia-hippocampus"
             and pj.get("version") == VERSION
             and isinstance(patch_rel, str) and bool(patch_rel)
             and (HERE / patch_rel).is_file()

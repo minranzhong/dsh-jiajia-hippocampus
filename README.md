@@ -13,8 +13,8 @@
 
 **安装方式（任选其一）**
 
-- **npm**：`npm i dsh-jiajia-hippo1`。安装后的包目录包含内核、尺表、说明书与深度整理脚本。
-- **GitHub Release**：从 [Releases v1.2.1](https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/tag/v1.2.1) 下载 `dsh-jiajia-hippo1-1.2.1.tgz`。
+- **npm**：`npm i dsh-jiajia-hippocampus`。安装后的包目录包含内核、尺表、说明书与深度整理脚本。
+- **GitHub Release**：从 [Releases v1.2.1](https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/tag/v1.2.1) 下载 `dsh-jiajia-hippocampus-1.2.1.tgz`。
 - **源码**：`git clone` 本仓库后运行 `python setup.py`。
 
 先对齐三个名字：**仓库** `dsh-jiajia-hippocampus` ＝ **内核与命令行** `hippo1` ＝ **DSH 插件显示名**「佳佳的海马体」，说的是同一个东西；下文命令里统一出现的是 `hippo1`。
@@ -127,7 +127,7 @@ python -m hippo1.cli consult "花盆到底是谁弄倒的" --store 演示/demo_�
 
 **安装（任选其一）**
 
-- **预构建包**：从 [Releases v1.2.1](https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/tag/v1.2.1) 下载 `dsh-jiajia-hippo1-1.2.1.tgz`；桌面端在 **插件 → 添加插件** 选择该包（或命令行 `dsh plugin --profile web add https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/download/v1.2.1/dsh-jiajia-hippo1-1.2.1.tgz`）。
+- **预构建包**：从 [Releases v1.2.1](https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/tag/v1.2.1) 下载 `dsh-jiajia-hippocampus-1.2.1.tgz`；桌面端在 **插件 → 添加插件** 选择该包（或命令行 `dsh plugin --profile web add https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/download/v1.2.1/dsh-jiajia-hippocampus-1.2.1.tgz`）。
 - **本地仓库**：在 **插件 → 添加插件** 选择本仓库根目录（或 `dsh plugin --profile web add <本仓库目录>`）。
 - 装好后刷新插件或新开会话，工具列表里会出现 `hippo1`。
 
