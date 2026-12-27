@@ -6,7 +6,7 @@ from pathlib import Path
 
 repo = Path(__file__).resolve().parent.parent   # 本件住 样本\，仓根＝上一级
 dead = 0
-docs = ["README.md", "CONTRIBUTING.md", "说明书.md", "说明书/附属引擎说明书.md"]
+docs = ["README.md", "CONTRIBUTING.md", "1.0版本说明书.md", "说明书/附属引擎说明书.md"]
 if (repo / "说明书" / "README.md").is_file():
     docs.append("说明书/README.md")
 for rel in docs:
