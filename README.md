@@ -17,7 +17,7 @@
 - **GitHub Release**：从 [Releases v1.2.1](https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/tag/v1.2.1) 下载 `dsh-jiajia-hippocampus-1.2.1.tgz`。
 - **源码**：`git clone` 本仓库后运行 `python setup.py`。
 
-先对齐三个名字：**仓库** `dsh-jiajia-hippocampus` ＝ **内核与命令行** `hippo1` ＝ **DSH 插件显示名**「佳佳的海马体」，说的是同一个东西；下文命令里统一出现的是 `hippo1`。
+先对齐名字：**仓库 ＝ npm 包 ＝ DSH 会话工具** 统一为 `dsh-jiajia-hippocampus`；Python 内核模块与命令行入口仍为 `hippo1`（`python -m hippo1.cli`，属代码内部标识）。插件显示名「佳佳的海马体」。
 
 
 你是不是也遇到过这些情况？
@@ -123,13 +123,13 @@ python -m hippo1.cli consult "花盆到底是谁弄倒的" --store 演示/demo_�
 
 ## 在 DeepSeek Harness 里使用
 
-本仓库根目录自带可安装的 **DSH Host bundle**：`package.json` 声明 `dsh.bundle` + `cordis.patch.yml` 插入 `tool-hippo1`，把随包 Python 内核注册为会话工具 **`hippo1`**（27 个子命令）。不需要 API 密钥或第三方 Python 包，只需要本机有 **Python 3.10+** 与 **DSH 0.3.x**（DSH 本体是 DeepSeek 开源的 Agent 运行框架，见 [官网](https://www.deepseek.com/harness/) 或 [GitHub 仓库](https://github.com/deepseek-ai/deepseek-harness)）。
+本仓库根目录自带可安装的 **DSH Host bundle**：`package.json` 声明 `dsh.bundle` + `cordis.patch.yml` 插入 `tool-dsh-jiajia-hippocampus`，把随包 Python 内核注册为会话工具 **`dsh-jiajia-hippocampus`**（27 个子命令）。不需要 API 密钥或第三方 Python 包，只需要本机有 **Python 3.10+** 与 **DSH 0.3.x**（DSH 本体是 DeepSeek 开源的 Agent 运行框架，见 [官网](https://www.deepseek.com/harness/) 或 [GitHub 仓库](https://github.com/deepseek-ai/deepseek-harness)）。
 
 **安装（任选其一）**
 
 - **预构建包**：从 [Releases v1.2.1](https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/tag/v1.2.1) 下载 `dsh-jiajia-hippocampus-1.2.1.tgz`；桌面端在 **插件 → 添加插件** 选择该包（或命令行 `dsh plugin --profile web add https://github.com/minranzhong/dsh-jiajia-hippocampus/releases/download/v1.2.1/dsh-jiajia-hippocampus-1.2.1.tgz`）。
 - **本地仓库**：在 **插件 → 添加插件** 选择本仓库根目录（或 `dsh plugin --profile web add <本仓库目录>`）。
-- 装好后刷新插件或新开会话，工具列表里会出现 `hippo1`。
+- 装好后刷新插件或新开会话，工具列表里会出现 `dsh-jiajia-hippocampus`。
 
 **可选配置**（插件 `config`，都有可用默认值）：`root` 引擎根（默认即插件包根目录，自带 `hippo1/`、`06_通用尺/`、`场景资产/`）；`python` Python 3 路径（默认自动探测 `python` / `python3` / `py -3` 及常见 Windows 安装目录，也可用环境变量 `HIPPO_PYTHON`）；`outDir` 长输出落盘目录（默认系统临时目录下 `hippo1-output/`）。
 
