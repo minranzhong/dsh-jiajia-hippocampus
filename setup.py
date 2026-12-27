@@ -265,7 +265,7 @@ def main():
     cd = (HERE / "CHANGELOG.md").read_text("utf-8", errors="ignore")
     m = _re.search(r"## (v[\d.]+-?\w*)", cd)
     seen["CHANGELOG 首条"] = m.group(1) if m else "?"
-    sd = (HERE / "说明书.md").read_text("utf-8", errors="ignore")
+    sd = (HERE / "1.0版本说明书.md").read_text("utf-8", errors="ignore")
     m = _re.search(r"（(v[\d.]+-?\w*)）", sd)
     seen["说明书 标题"] = m.group(1) if m else "?"
     try:

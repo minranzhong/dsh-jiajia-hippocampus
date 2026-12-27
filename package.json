@@ -45,7 +45,7 @@
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "版本号纪律.md",
-    "说明书.md",
+    "1.0版本说明书.md",
     "说明书/**/*.md",
     "设计文档/**/*.md",
     "演示/**/*.html",
