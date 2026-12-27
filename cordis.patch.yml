@@ -1,4 +1,4 @@
 - insert:
-    - id: tool-hippocampus
+    - id: tool-dsh-jiajia-hippocampus
       name: dsh-jiajia-hippocampus
       config: {}
